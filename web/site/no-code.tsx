@@ -8,12 +8,42 @@ const PROMPT =
 
 const STEPS = [
   { picture: "codex", says: "Switch ChatGPT to Codex." },
-  { picture: "sign-in", says: "Paste it and sign in." },
-  { picture: "login", says: "Open your link and log in." },
-  { picture: "key", says: "Scan your key." },
+  { picture: "paste", says: "Paste the prompt." },
+  { picture: "sign-in", says: "Sign in at specific.dev." },
+  { picture: "login", says: "Log in and get your key." },
 ]
 
-/** For people who can't code: a sentence to paste into ChatGPT, and what happens then. */
+const WITH = [
+  { logo: "chatgpt", to: "https://chatgpt.com", name: "Set up by ChatGPT", needs: "Needs Plus or higher." },
+  { logo: "specific", to: "https://specific.dev", name: "Hosted by specific.dev", needs: "Their free plan is enough." },
+]
+
+/** What it does, and who does it. */
+export function NoCodeText() {
+  return (
+    <>
+      <p>Paste this prompt into ChatGPT and it puts your door online. You don’t need a computer that is always on.</p>
+      <p>You get a link to your door. Your Aptus password goes in there, not in the chat.</p>
+      <ul className="mt-1 grid gap-5">
+        {WITH.map(({ logo, to, name, needs }) => (
+          <li key={logo}>
+            <a href={to} className="group flex items-center gap-5">
+              <img src={`logos/${logo}.svg`} alt="" className="size-8 shrink-0 object-contain" />
+              <span>
+                <span className="block text-base/6 font-semibold text-foreground underline decoration-open decoration-2 underline-offset-4 group-hover:text-open">
+                  {name}
+                </span>
+                <span className="mt-1 block text-sm/6 text-foreground/60">{needs}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+/** For people who can't code: a prompt to paste into ChatGPT, and what happens then. */
 export function NoCode() {
   const [copied, setCopied] = useState(false)
   useEffect(() => {
@@ -24,13 +54,13 @@ export function NoCode() {
   return (
     <div className="wide:h-(--stage) wide:px-0 wide:pr-[6vw] grid grid-cols-[minmax(0,1fr)] content-center px-6">
       <div className="wide:w-fit wide:gap-[4svh] grid min-w-0 gap-8">
-        <div className="grid min-w-0 gap-4 md:grid-cols-[1fr_12rem] md:items-center md:gap-6">
-          <p className="wide:w-0 wide:min-w-full text-sm/6 wrap-anywhere text-foreground/75">{PROMPT}</p>
+        <div className="grid min-w-0 gap-5 rounded-2xl border border-open/60 bg-muted p-5">
+          <p className="wide:w-0 wide:min-w-full text-sm/6 wrap-anywhere">{PROMPT}</p>
           <DotButton
             state={copied ? "done" : "idle"}
             onClick={() => void navigator.clipboard.writeText(PROMPT).then(() => setCopied(true))}
           >
-            {copied ? "Copied" : "Copy this"}
+            {copied ? "Copied" : "Copy the prompt"}
           </DotButton>
         </div>
         <ol className="wide:gap-y-[3svh] grid gap-x-6 gap-y-8 md:grid-cols-2">

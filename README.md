@@ -86,7 +86,7 @@ Open this folder in Claude Code, Codex or another coding agent, and say:
 Have your portal login, a photo of the entrance and a computer that is always on. It asks for the rest.
 
 No computer, and you can't code? ChatGPT can put it online for you, for free if you have Plus. Switch it to Codex at the top left, and
-paste this. Your portal login stays out of the chat: the door asks for it on its own page. It looks like the made-up house then,
+paste this prompt. Your portal login stays out of the chat: the door asks for it on its own page. It looks like the made-up house then,
 until someone paints yours.
 
 ```text
