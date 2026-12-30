@@ -18,7 +18,15 @@ about 0.2 seconds there. Under the ⓘ in the app you see how long it takes on y
 
 ## On a PC or a NAS, with Docker
 
-Make [your home](home.md) first. The door itself downloads ready-made, for ARM and for Intel and AMD.
+The door downloads ready-made, for ARM and for Intel and AMD. The quickest way needs nothing else:
+
+```sh
+docker run -d --name door --restart unless-stopped -p 127.0.0.1:8460:8460 -v door:/door/data ghcr.io/alexvialabellander/aptus-auto-door
+docker logs door
+```
+
+Open the link it prints. The page asks for your Aptus login and gives you your key. It shows the made-up house, so for your own, make
+[your home](home.md) first, and then in this folder:
 
 ```sh
 cp .env.example .env        # and write the portal login in it
@@ -84,8 +92,10 @@ To keep it running, save this as `~/Library/LaunchAgents/door.plist` with your o
 
 ## On specific.dev
 
-[specific.dev](https://specific.dev) runs it from two small files, [Dockerfile](../example/Dockerfile) and
-[specific.hcl](../example/specific.hcl). It needs no computer of yours, and the free plan is enough.
+[specific.dev](https://specific.dev) needs no computer of yours, and the free plan is enough. An AI agent can do all of it for you with
+[this page](online.md), which starts with the made-up house.
+
+For your own house it takes two small files, [Dockerfile](../example/Dockerfile) and [specific.hcl](../example/specific.hcl).
 Make [your home](home.md) first, copy the two files into it and send it off:
 
 ```sh
@@ -96,7 +106,7 @@ specific deploy             # asks for the portal login, and prints your address
 ```
 
 Put that address in `home.toml` as `link`, and deploy again. For your own key, open the service in their dashboard and run this
-under Jobs: `/door/.venv/bin/python -m door lend Anna`. Under Scaling, never allow more than one copy.
+under Jobs: `/door/start lend Anna`. Under Scaling, never allow more than one copy.
 
 We ran it with the same files, as much memory as the free plan has and a disk like theirs, and their own tool accepts them. We haven't
 deployed it there yet.

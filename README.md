@@ -71,8 +71,7 @@ when someone rings or a key is used.
 You only need Docker. The house is made up, and so is the door, so nothing real opens.
 
 ```sh
-cp -r example home
-docker compose run --rm --service-ports door pretend
+docker run --rm -p 8460:8460 ghcr.io/alexvialabellander/aptus-auto-door pretend
 ```
 
 Open the first link it prints. The others make Maja ring, who it already knows, and change the weather. None of
@@ -219,6 +218,9 @@ Write what door/building.py asks for in a file of its own, use it instead of apt
 door/__main__.py, take its login from the environment, and test it against a pretend one.
 Never open the real door without asking me.
 ```
+
+We tried that on 30 December 2026 with a pretend Home Assistant. Claude Code needed 5 minutes, and then the lock opened, the bell rang,
+and a face was let in. Nobody has tried it with a real one yet.
 
 This is how little it has to write, for a Shelly relay wired to the button on the entry phone in your hall:
 

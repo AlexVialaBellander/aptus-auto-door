@@ -5,9 +5,11 @@ description: Set this up for someone's own home, from nothing to an app on their
 
 # Set up someone's door
 
+They can't code and only want it online? Follow [docs/online.md](../../../docs/online.md) instead of all this.
+
 They have an Aptus door they open on a web page today. In the end it opens from their Home Screen, with their own house
 painted on it in every weather. You do the work. They give you a login, a photo and their taste.
-No Aptus? Then first write the three functions in `door/building.py` for what they have: "Not Aptus?" in the README.
+No Aptus? Then first write the three functions in `door/building.py` for what they have: "No Aptus? One prompt" in the README.
 
 The guides say how: [docs/home.md](../../../docs/home.md) for the settings and the paintings,
 [docs/hosting.md](../../../docs/hosting.md) for where it runs, [docs/iphone.md](../../../docs/iphone.md) for the phone.

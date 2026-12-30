@@ -13,4 +13,6 @@ Changing the code:
 - Someone without a key learns nothing: no address, no painting, no way up. `/characters.webp` is all they get.
 - `web/site/` is the website, built with `npm run site`. It runs this same app in the page, and `pretend.ts` there answers what
   `door/app.py` would. Change one of them and the other has to follow.
+- Without a `home/` the service asks for everything on its own page (`door/setup.py`), over the example's street. The ready-made
+  image does that for people who can't code, and `docs/online.md` is what their AI agent follows.
 - Few words on the page, plain ones. Nothing jumps. Only the button opens the door.

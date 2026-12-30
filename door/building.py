@@ -1,5 +1,6 @@
 """What the rest of the door asks of a building. Aptus is one way to answer: door/aptus.py.
-For another, write a class with these three, and use it instead of `aptus(home)` in door/__main__.py."""
+For another, write a class with these three, and use it instead of `aptus(home)` in door/__main__.py.
+What it has to know goes in home.toml instead of [portal], and secrets in the environment."""
 
 from typing import Protocol
 
@@ -10,7 +11,8 @@ class Building(Protocol):
         ...
 
     async def is_someone_calling(self) -> bool:
-        """Asked every 5 seconds. Always False is fine: then nobody is ever seen ringing."""
+        """Asked every 5 seconds, and every second while they do. So remember a bell that is only pressed for a
+        moment. Always False is fine: then nobody is ever seen ringing."""
         ...
 
     async def picture(self) -> bytes | None:
