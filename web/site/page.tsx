@@ -1,17 +1,16 @@
 import { cn } from "cn"
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 
 import { CodeEntry } from "@/code-entry"
-import { BLUE, DotButton, Dots, Melting, type Paint } from "@/dots"
+import { BLUE, clock, Dots, Melting, type Paint } from "@/dots"
 import { Street } from "@/entry"
 import { smooth } from "@/light"
 import { seconds, swingAt, TIMING, type Swing } from "@/swing"
 import { Asking } from "./asking"
-import { Compare, Numbers, Weathers } from "./figures"
+import { calm, Compare, Numbers, Weathers } from "./figures"
 import { GUEST, OWNER, type Caller, type PretendDoor } from "./pretend"
 
 const REPO = "https://github.com/AlexVialaBellander/door"
-const SAY = "Set up the door for my home."
 
 export function Page({ door }: { door: PretendDoor }) {
   return (
@@ -362,25 +361,17 @@ const someone: Paint = (x, y, cols, rows) => {
 }
 
 function Last() {
-  const [copied, setCopied] = useState(false)
-  const copy = async () => {
-    await navigator.clipboard.writeText(SAY)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
   return (
     <Spread
-      title={SAY}
+      title="Set up the door for your home"
       text={
         <>
           <p>
-            Say that to Claude Code, Codex or another coding agent, with <Out to={REPO}>the folder from GitHub</Out>{" "}
-            open in it. It asks for the rest.
+            Open it in Claude Code, Codex or another coding agent, and say “set up the door for my home”. It asks for
+            the rest.
           </p>
           <p>Have your Aptus login, a photo of the entrance and a computer that is always on.</p>
-          <div className={cn("max-w-sm pt-2")}>
-            <DotButton onClick={() => void copy()}>{copied ? "Copied" : "Copy it"}</DotButton>
-          </div>
+          <ToGitHub />
         </>
       }
       behind={
@@ -391,5 +382,41 @@ function Last() {
     >
       <div className="wide:h-svh h-24" />
     </Spread>
+  )
+}
+
+/** The one thing to press here, so its dots never rest: blue waves run out from the words. */
+function ToGitHub() {
+  const words = useRef<HTMLSpanElement>(null)
+  const near = useRef(false)
+  const light = useRef({ near: 0, at: 0 })
+  const paint = useCallback<Paint>((x, y, cols, rows) => {
+    const seconds = clock()
+    const [across, down] = [Math.abs(x - (cols - 1) / 2), Math.abs(y - (rows - 1) / 2)]
+    if (across * 8 < (words.current?.offsetWidth ?? 0) / 2 + 10 && down < 2.5) return null
+    if (x === 0 && y === 0) {
+      const passed = Math.min(0.1, seconds - light.current.at)
+      light.current = {
+        near: light.current.near + ((near.current ? 1 : 0) - light.current.near) * passed * 6,
+        at: seconds,
+      }
+    }
+    const waves = 0.5 + 0.5 * Math.sin(Math.hypot(across, down * 1.6) * 0.42 - (calm.matches ? 0 : seconds * 2.6))
+    return [0.22 + 0.6 * waves ** 2 + 0.3 * light.current.near, BLUE]
+  }, [])
+  const comes = (on: boolean) => () => void (near.current = on)
+  return (
+    <a
+      href={REPO}
+      onPointerEnter={comes(true)}
+      onPointerLeave={comes(false)}
+      className="wide:h-28 relative mt-3 grid h-24 max-w-lg place-items-center rounded-2xl border border-open/60 bg-background text-foreground transition-colors hover:border-open"
+    >
+      <Dots paint={paint} live={() => true} className="absolute inset-0 h-full rounded-[inherit]" />
+      <span ref={words} className="wide:text-xl relative inline-flex items-center gap-3 text-lg font-semibold">
+        <GitHubLogo />
+        Get it on GitHub
+      </span>
+    </a>
   )
 }
