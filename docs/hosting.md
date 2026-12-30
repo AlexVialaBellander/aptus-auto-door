@@ -1,38 +1,57 @@
 # Where it runs
 
-On one computer at home that is always on. A Raspberry Pi, an old laptop, a NAS that runs Docker.
-Run it once: a second copy would answer the same calls.
+On one computer that is always on. Run it once: a second copy would answer the same calls.
+
+<img src="pictures/places.webp" alt="At least 1 GB of memory, 2 GB of disk and a 64-bit processor, ARM or Intel. A Raspberry Pi 5 knows a face in 0.1 seconds and draws 3 watts, a Pi 4 in 0.2. A PC or a Mac needs 0.03 seconds, and only a Mac makes the Siri shortcut. A rented server needs 0.05 seconds, costs 6 euros a month, and your login is on someone else's computer. A Raspberry Pi Zero has too little memory. Vercel, Lambda and such sleep between visits, and the door has to listen">
+
+- **Memory**: 250 MB when nobody rings, 340 MB while someone does. With 384 MB it works, with 320 MB it dies at the first
+  ring. A Linux computer with 1 GB had 425 MB left, with Docker and everything else running.
+- **Disk**: 650 MB for the door, 77 MB for the face model, and a few MB for every call, for 30 days.
+- **Processor**: less than 1% of one core, until someone rings. It looks at up to 5 pictures a second then, and on a slow computer
+  at fewer. With a quarter of one core of a new Mac it still knew who it was after a second.
+- **Internet**: it asks the portal every 5 seconds, and gets the weather.
+
+The times for a PC and a Mac are measured. Nobody has timed it on a real Pi yet: the Pi 4 is worked out from
+[how fast it runs two such models](https://github.com/opencv/opencv_zoo/tree/main/benchmark#raspberry-pi-4b), and
+[a Pi 5 is about twice as fast](https://www.raspberrypi.com/news/benchmarking-raspberry-pi-5/). The rented server is a guess for
+one with two cores. Under the ⓘ in the app you see how long it takes on yours.
 
 ## With Docker
+
+It downloads ready-made, for ARM and for Intel and AMD.
 
 ```sh
 cp .env.example .env        # and write the portal login in it
 docker compose run --rm door doors          # which door is yours? Put its number in home/home.toml
-docker compose up -d --build
+docker compose up -d
 docker compose run --rm door lend Anna      # your own key. Open the link it prints on your phone
 ```
 
 It starts again by itself after a crash or a power cut. `docker compose logs -f` shows what happens.
 
-- **New version**: `git pull && docker compose up -d --build`
+- **New version**: `docker compose pull && docker compose up -d`
 - **Changed `home/`**: `docker compose restart`
+- **Changed the code**: `docker compose up -d --build`
 - **Keys, faces and calls** are in the volume `door_data`. `docker compose down -v` deletes them.
 
 ## On a Raspberry Pi
 
-A Pi 4 or 5 with 2 GB or more, and the 64-bit Raspberry Pi OS (Lite is enough).
+A Pi 4 or 5 with the 64-bit Raspberry Pi OS (Lite is enough). Install Docker on it:
 
 ```sh
 curl -fsSL https://get.docker.com | sh
 sudo usermod -aG docker $USER               # then log out and in again
-git clone <this repo> door && cd door
 ```
 
-Copy your `home` folder there, for example with `scp -r home pi@raspberrypi.local:door/`, and do the steps above.
-You don't need the Pi for painting: do that on your laptop.
+It only needs three things from this folder. Do the painting on your laptop, then send them over:
 
-It has run on 64-bit ARM Linux, the kind a Pi has, in Docker on a Mac: 280 MB of memory. Nobody has timed it on a
-real Pi yet. Under the ⓘ in the app you see how long it takes to recognise a face there.
+```sh
+ssh pi@raspberrypi.local mkdir -p door
+scp -r compose.yaml .env home pi@raspberrypi.local:door/
+```
+
+Then do the steps above on the Pi, in `door`. A rented server works the same way, but then your portal login and the
+faces are on someone else's computer. Nobody has tried if the portal answers one abroad.
 
 ## An address your phone can reach
 

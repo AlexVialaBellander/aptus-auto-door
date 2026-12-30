@@ -216,11 +216,14 @@ class Door:
         log.info("the face of %s opened the street door", welcome[0])
 
     async def end_call(self) -> None:
-        call, self.call = self.call, None
-        if call is None:
+        if self.call is None:
             return
-        await asyncio.to_thread(call.film.end, time.time())  # the door can be opened meanwhile
-        self.calls.ended(call.since, int(time.time()), call.names, call.let_in is not None)
+        call = self.call
+        try:
+            await asyncio.to_thread(call.film.end, time.time())  # the door can be opened meanwhile
+            self.calls.ended(call.since, int(time.time()), call.names, call.let_in is not None)
+        finally:
+            self.call = None  # last, because the page then looks for it in the history
 
 
 def _machine() -> str:

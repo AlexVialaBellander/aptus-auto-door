@@ -8,6 +8,7 @@ import { smooth } from "@/light"
 import { seconds, swingAt, TIMING, type Swing } from "@/swing"
 import { Asking } from "./asking"
 import { calm, Compare, Numbers, Weathers } from "./figures"
+import { Places } from "./places"
 import { GUEST, OWNER, type Caller, type PretendDoor } from "./pretend"
 
 const REPO = "https://github.com/AlexVialaBellander/door"
@@ -89,6 +90,23 @@ export function Page({ door }: { door: PretendDoor }) {
         }
       >
         <Asking />
+      </Spread>
+      <Spread
+        title="A Raspberry Pi is enough"
+        text={
+          <>
+            <p>
+              One computer that is always on, and Docker. It downloads ready to run, and starts by itself after a power
+              cut.
+            </p>
+            <p>
+              When nobody rings it takes less than 1% of one core. It never needs a graphics card.{" "}
+              <Out to={`${REPO}/blob/main/docs/hosting.md`}>Where it runs</Out>
+            </p>
+          </>
+        }
+      >
+        <Places />
       </Spread>
       <Last />
     </main>
