@@ -97,7 +97,7 @@ export function Page({ door }: { door: PretendDoor }) {
           <>
             <p>
               One computer that is always on, and Docker. It downloads ready to run, and starts by itself after a power
-              cut.
+              cut. No computer to spare? Then somewhere that keeps it running for you.
             </p>
             <p>
               When nobody rings it takes less than 1% of one core. It never needs a graphics card.{" "}

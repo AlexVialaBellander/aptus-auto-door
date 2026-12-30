@@ -12,9 +12,10 @@ const PLACES = [
   { name: "Raspberry Pi 4", why: "Just as good, if you have one.", face: "0.2 s" },
   { name: "A PC or a NAS", why: "Any that runs Docker. A small NAS is slower.", face: "0.03 s" },
   { name: "A Mac", why: "The only one that makes the Siri shortcut.", face: "0.03 s" },
-  { name: "A rented server", why: "€6 a month, and your login is on someone else's computer.", face: "0.05 s" },
+  { name: "specific.dev", why: "No computer of your own. The free plan has enough memory.", face: "0.4 s" },
+  { name: "A rented server", why: "€6 a month, and you look after it.", face: "0.05 s" },
+  { name: "Vercel or Cloudflare", why: "They sleep and forget. The door has to listen and remember." },
   { name: "Raspberry Pi Zero", why: "Half a gigabyte of memory is too little." },
-  { name: "Vercel, Lambda and such", why: "They sleep between visits. The door has to listen." },
 ]
 
 /** What it needs at least, and where to run it. docs/pictures/places.webp is a picture of this. */
@@ -39,10 +40,7 @@ export function Places() {
           </thead>
           <tbody>
             {PLACES.map(({ name, why, face }) => (
-              <tr
-                key={name}
-                className="wide:[&_td]:py-[1.15svh] border-t border-dotted border-foreground/25 [&_td]:py-3"
-              >
+              <tr key={name} className="wide:[&_td]:py-[1svh] border-t border-dotted border-foreground/25 [&_td]:py-3">
                 <td className="pr-4">
                   <span className={cn("block text-sm/5 font-semibold md:text-base/6", !face && "text-foreground/60")}>
                     {name}

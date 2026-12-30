@@ -86,10 +86,10 @@ Open this folder in Claude Code, Codex or another coding agent, and say:
 
 Have your portal login, a photo of the entrance and a computer that is always on. It asks for the rest.
 
-<img src="docs/pictures/places.webp" alt="At least 1 GB of memory, 2 GB of disk and a 64-bit processor. A Raspberry Pi 5 knows a face in 0.1 seconds, a Pi 4 in 0.2, a PC or a Mac in 0.03 and a rented server in 0.05. A Raspberry Pi Zero has too little memory, and Vercel, Lambda and such sleep between visits">
+<img src="docs/pictures/places.webp" alt="At least 1 GB of memory, 2 GB of disk and a 64-bit processor, ARM or Intel. A Raspberry Pi 5 knows a face in 0.1 seconds and draws 3 watts, a Pi 4 in 0.2. A PC or a Mac needs 0.03 seconds, and only a Mac makes the Siri shortcut. On specific.dev it takes 0.4 seconds, on a rented server 0.05. Vercel and Cloudflare sleep and forget, and a Raspberry Pi Zero has too little memory">
 
 To do it by hand, start with [your home](docs/home.md): the settings and the paintings. Then
-[where it runs](docs/hosting.md): Docker, a Raspberry Pi or a Mac, and an address your phone can reach. Last,
+[where it runs](docs/hosting.md): Docker, a Raspberry Pi, a Mac or specific.dev, and an address your phone can reach. Last,
 [your iPhone](docs/iphone.md): the Home Screen, notifications and Siri.
 
 ## How it talks to Aptus

@@ -2,7 +2,7 @@
 
 On one computer that is always on. Run it once: a second copy would answer the same calls.
 
-<img src="pictures/places.webp" alt="At least 1 GB of memory, 2 GB of disk and a 64-bit processor, ARM or Intel. A Raspberry Pi 5 knows a face in 0.1 seconds and draws 3 watts, a Pi 4 in 0.2. A PC or a Mac needs 0.03 seconds, and only a Mac makes the Siri shortcut. A rented server needs 0.05 seconds, costs 6 euros a month, and your login is on someone else's computer. A Raspberry Pi Zero has too little memory. Vercel, Lambda and such sleep between visits, and the door has to listen">
+<img src="pictures/places.webp" alt="At least 1 GB of memory, 2 GB of disk and a 64-bit processor, ARM or Intel. A Raspberry Pi 5 knows a face in 0.1 seconds and draws 3 watts, a Pi 4 in 0.2. A PC or a Mac needs 0.03 seconds, and only a Mac makes the Siri shortcut. On specific.dev it takes 0.4 seconds, on a rented server 0.05. Vercel and Cloudflare sleep and forget, and a Raspberry Pi Zero has too little memory">
 
 - **Memory**: 250 MB when nobody rings, 340 MB while someone does. With 384 MB it works, with 320 MB it dies at the first
   ring. A Linux computer with 1 GB had 425 MB left, with Docker and everything else running.
@@ -13,8 +13,9 @@ On one computer that is always on. Run it once: a second copy would answer the s
 
 The times for a PC and a Mac are measured. Nobody has timed it on a real Pi yet: the Pi 4 is worked out from
 [how fast it runs two such models](https://github.com/opencv/opencv_zoo/tree/main/benchmark#raspberry-pi-4b), and
-[a Pi 5 is about twice as fast](https://www.raspberrypi.com/news/benchmarking-raspberry-pi-5/). The rented server is a guess for
-one with two cores. Under the ⓘ in the app you see how long it takes on yours.
+[a Pi 5 is about twice as fast](https://www.raspberrypi.com/news/benchmarking-raspberry-pi-5/). specific.dev is
+measured with as much as its free plan gives, 512 MB and a quarter of a core, but on a Mac. The rented server is a guess for one
+with two cores. Under the ⓘ in the app you see how long it takes on yours.
 
 ## With Docker
 
@@ -50,8 +51,36 @@ ssh pi@raspberrypi.local mkdir -p door
 scp -r compose.yaml .env home pi@raspberrypi.local:door/
 ```
 
-Then do the steps above on the Pi, in `door`. A rented server works the same way, but then your portal login and the
-faces are on someone else's computer. Nobody has tried if the portal answers one abroad.
+Then do the steps above on the Pi, in `door`. A rented server works the same way.
+
+## Without a computer of your own
+
+Then your portal login, the faces and the films are on someone else's computer, and the portal has to answer one abroad. Nobody
+has tried that yet.
+
+[specific.dev](https://specific.dev) runs it from two small files, [Dockerfile](../example/Dockerfile) and
+[specific.hcl](../example/specific.hcl). Copy them to your `home` folder and send it off:
+
+```sh
+cp example/Dockerfile example/specific.hcl home/
+cd home && git init         # or it sends nothing, because the door's own git ignores home/
+specific deploy             # asks for the portal login, and prints your address
+```
+
+Put that address in `home.toml` as `link`, and deploy again. For your own key, open the service in their dashboard and run this
+under Jobs: `/door/.venv/bin/python -m door lend Anna`. Under Scaling, never allow more than one copy. The free plan is as big as
+what we tested, but we don't know if it includes the disk. If it doesn't, that is Pro, $25 a month.
+
+We ran it with the same files, the same memory and a disk like theirs, and their own tool accepts them. We haven't deployed it there yet.
+
+[Fly](https://fly.io/docs/volumes/overview/), [Render](https://render.com/docs/disks) and
+[Railway](https://docs.railway.com/reference/volumes) take the same Dockerfile. Give it one copy that never stops, 512 MB, a disk, and
+the path of that disk in `DOOR_DATA`.
+
+**Vercel can't**: a function there runs for [minutes at most](https://vercel.com/docs/functions/configuring-functions/duration), and
+the door asks every 5 seconds if someone rings. **Cloudflare** has containers, but
+[their disk is new after every sleep](https://developers.cloudflare.com/containers/platform-details/), so your keys would be gone. It
+would need another place for keys, faces and films.
 
 ## An address your phone can reach
 
