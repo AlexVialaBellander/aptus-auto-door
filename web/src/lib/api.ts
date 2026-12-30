@@ -102,6 +102,7 @@ export const door = {
   facePhoto: (name: string, photo: number) => file(`${face(name)}/${photo}`),
   addFace: (name: string, photo: Blob) => ask("POST", face(name), photo),
   letFaceOpen: (name: string, opens: boolean) => ask("PATCH", face(name), JSON.stringify({ opens })),
+  removePhoto: (name: string, photo: number) => ask("DELETE", `${face(name)}/${photo}`),
   forgetFace: (name: string) => ask("DELETE", face(name)),
 }
 

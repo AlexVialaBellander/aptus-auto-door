@@ -85,7 +85,10 @@ class Faces:
         return sorted(self._known)
 
     def photos(self, name: str) -> list[Path]:
-        return sorted((self._folder / name).glob("*.jpg")) if name in self._known else []
+        """In the order they were added."""
+        if name not in self._known:
+            return []
+        return sorted((self._folder / name).glob("*.jpg"), key=lambda photo: int(photo.stem))
 
     def add(self, name: str, photo: bytes) -> None:
         if not NAME.fullmatch(name):
@@ -97,11 +100,18 @@ class Faces:
         name = next((known for known in self._known if known.casefold() == name.casefold()), name)
         person = self._folder / name
         person.mkdir(exist_ok=True)
-        (person / f"{len(list(person.glob('*.jpg')))}.jpg").write_bytes(photo)
+        number = 1 + max((int(old.stem) for old in person.glob("*.jpg")), default=-1)
+        (person / f"{number}.jpg").write_bytes(photo)
         self._known = {
             **self._known,
             name: [*self._known.get(name, []), prints[0]],
         }  # who() may be reading it
+
+    def remove(self, name: str, photo: Path) -> None:
+        """One photo of someone with more of them."""
+        photo.unlink()
+        prints = [face for left in self.photos(name) for face in self._prints(left.read_bytes())[:1]]
+        self._known = {**self._known, name: prints}
 
     def forget(self, name: str) -> None:
         if name not in self._known:

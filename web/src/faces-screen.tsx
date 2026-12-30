@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { PlusIcon } from "lucide-react"
 import { useCallback, useEffect, useState, type FormEvent } from "react"
 
@@ -66,7 +67,9 @@ export function FacesScreen() {
 function PersonSheet(props: { person: Person | undefined; onClose: () => void; onChanged: () => Promise<void> }) {
   const person = useLast(props.person)
   const [problem, setProblem] = useState("")
+  const [chosen, setChosen] = useState<string | null>(null) // the photo to remove
   if (!person) return null
+  const photo = person.photos.length > 1 ? person.photos.indexOf(chosen ?? "") : -1
   const add = async (file: File) => {
     setProblem("")
     try {
@@ -80,14 +83,35 @@ function PersonSheet(props: { person: Person | undefined; onClose: () => void; o
   return (
     <Sheet
       open={props.person !== undefined}
-      onClose={props.onClose}
+      onClose={() => {
+        setChosen(null)
+        props.onClose()
+      }}
       title={person.name}
-      text={`${count(person.photos.length)}, all compared`}
+      text={
+        person.photos.length > 1 ? `${count(person.photos.length)}. Tap one to remove it` : "One photo. More is better"
+      }
     >
       <ul className="grid max-h-[45dvh] grid-cols-3 gap-2 overflow-y-auto">
-        {person.photos.map((photo) => (
-          <li key={photo}>
-            <img src={photo} alt="" className="aspect-square w-full rounded-xl object-cover" />
+        {person.photos.map((src, index) => (
+          <li key={src}>
+            <button
+              type="button"
+              aria-label={`Photo ${index + 1}`}
+              aria-pressed={index === photo}
+              disabled={person.photos.length === 1}
+              onClick={() => setChosen(index === photo ? null : src)}
+              className="block w-full"
+            >
+              <img
+                src={src}
+                alt=""
+                className={cn(
+                  "aspect-square w-full rounded-xl object-cover outline-2 -outline-offset-2 outline-transparent transition-[outline-color,opacity] duration-300",
+                  photo >= 0 && (index === photo ? "outline-destructive" : "opacity-40")
+                )}
+              />
+            </button>
           </li>
         ))}
         <li>
@@ -109,12 +133,14 @@ function PersonSheet(props: { person: Person | undefined; onClose: () => void; o
       />
       <FinalButton
         act={async () => {
-          await door.forgetFace(person.name)
+          if (photo >= 0) await door.removePhoto(person.name, photo)
+          else await door.forgetFace(person.name)
           await props.onChanged()
-          props.onClose()
+          setChosen(null)
+          if (photo < 0) props.onClose()
         }}
       >
-        Forget
+        {photo >= 0 ? "Remove photo" : "Forget"}
       </FinalButton>
     </Sheet>
   )

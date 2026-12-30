@@ -474,11 +474,24 @@ async def add_face(request: Request, door: Door, _key: Key) -> Response:
     return Response(status_code=201)
 
 
-async def face_photo(request: Request, door: Door, _key: Key) -> Response:
+def _photo(request: Request, door: Door) -> tuple[Path, int]:
+    """The one it asks for, and how many they have."""
     photos = door.faces.photos(request.path_params["name"])
     if int(request.path_params["photo"]) >= len(photos):
         raise HTTPException(404, "No such photo.")
-    return _private_file(photos[int(request.path_params["photo"])])
+    return photos[int(request.path_params["photo"])], len(photos)
+
+
+async def face_photo(request: Request, door: Door, _key: Key) -> Response:
+    return _private_file(_photo(request, door)[0])
+
+
+async def remove_photo(request: Request, door: Door, _key: Key) -> Response:
+    photo, all_of_them = _photo(request, door)
+    if all_of_them == 1:
+        raise HTTPException(409, "That's the only photo of them.")
+    await asyncio.to_thread(door.faces.remove, request.path_params["name"], photo)
+    return Response(status_code=204)
 
 
 async def forget_face(request: Request, door: Door, _key: Key) -> Response:
@@ -578,6 +591,7 @@ def create_app(door: Door) -> Starlette:
             ),  # a face may open the door, and never ends
             route("/faces/{name}", "PATCH", let_face_open, forever=True),
             route("/faces/{name}/{photo:int}", "GET", face_photo),
+            route("/faces/{name}/{photo:int}", "DELETE", remove_photo, forever=True),
             route("/faces/{name}", "DELETE", forget_face, forever=True),
             Mount("/assets", StaticFiles(directory=WEB / "assets")),
         ],

@@ -576,6 +576,15 @@ def test_faces_are_kept_and_forgotten(house: House, anna: Phone, tmp_path: Path)
     assert anna("POST", "/faces/Åsa-Li", content=BLAIR[1].read_bytes()).status_code == 201
     assert anna("GET", "/faces").json() == [{"name": "Åsa-Li", "photos": 2, "opens": False}]
     assert [anna("GET", f"/faces/Åsa-Li/{n}").status_code for n in (0, 1, 2)] == [200, 200, 404]
+    assert anna("DELETE", "/faces/Åsa-Li/2").status_code == 404
+    assert anna("DELETE", "/faces/Åsa-Li/0").status_code == 204
+    assert anna("GET", "/faces/Åsa-Li/0").content == BLAIR[1].read_bytes()  # the other one is left
+    assert len(house.door.faces._known["Åsa-Li"]) == 1
+    assert anna("DELETE", "/faces/Åsa-Li/0").status_code == 409  # the last one
+    assert anna("POST", "/faces/Åsa-Li", content=BLAIR[2].read_bytes()).status_code == 201
+    assert [anna("GET", f"/faces/Åsa-Li/{n}").content for n in (0, 1)] == [
+        BLAIR[1].read_bytes(), BLAIR[2].read_bytes()
+    ]  # fmt: skip
     assert anna("DELETE", "/faces/Åsa-Li").status_code == 204
     assert anna("GET", "/faces").json() == []
     assert list((tmp_path / "faces").iterdir()) == []

@@ -224,7 +224,8 @@ export class PretendDoor {
           if (person.name === which) person.opens = (JSON.parse(String(body)) as Pick<Face, "opens">).opens
         return done()
       case "DELETE faces":
-        this.people = this.people.filter(({ name }) => name !== which)
+        if (part) this.people.find(({ name }) => name === which)?.photos.splice(Number(part), 1)
+        else this.people = this.people.filter(({ name }) => name !== which)
         return done()
       case "POST phones":
       case "DELETE phones":

@@ -135,19 +135,22 @@ const SURE = 4 // seconds to tap again
 
 /** A button for something that can't be undone. It asks once more, and gives up if nobody answers. */
 export function FinalButton({ act, children }: { act: () => Promise<void>; children: string }) {
-  const [step, setStep] = useState<"idle" | "sure" | "busy">("idle")
+  const [asked, setAsked] = useState("") // about what. If it says something else by now, it has to ask again
+  const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState("")
+  const step = busy ? "busy" : asked === children ? "sure" : "idle"
   useEffect(() => {
-    if (step !== "sure") return
-    const over = setTimeout(() => setStep("idle"), SURE * 1000)
+    if (!asked) return
+    const over = setTimeout(() => setAsked(""), SURE * 1000)
     return () => clearTimeout(over)
-  }, [step])
+  }, [asked])
   const press = async () => {
     setProblem("")
-    if (step === "idle") return setStep("sure")
-    setStep("busy")
+    if (step === "idle") return setAsked(children)
+    setBusy(true)
     await act().catch((error: unknown) => setProblem(words(error)))
-    setStep("idle")
+    setAsked("")
+    setBusy(false)
   }
   return (
     <>

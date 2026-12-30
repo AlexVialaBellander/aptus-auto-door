@@ -8,7 +8,7 @@ const LEAST = [
   ["64-bit", "ARM or Intel"],
 ]
 
-const PLACES = [
+const PLACES: { logo: string; to: string; name: string; why: string; not?: true }[] = [
   {
     logo: "raspberrypi",
     to: "on-a-raspberry-pi",
@@ -33,6 +33,7 @@ const PLACES = [
   },
   {
     logo: "cloudflare",
+    to: "not-on-vercel-or-cloudflare",
     name: "Not Cloudflare",
     why: "It forgets its disk when it sleeps, and your keys with it.",
     not: true,
