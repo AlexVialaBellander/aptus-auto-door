@@ -12,24 +12,24 @@ The guides say how: [docs/home.md](../../../docs/home.md) for the settings and t
 [docs/hosting.md](../../../docs/hosting.md) for where it runs, [docs/iphone.md](../../../docs/iphone.md) for the phone.
 Read them first. This is the order, and what goes wrong.
 
-1. **Ask once, for everything**: the address of the page where they open the door, one photo of the entrance (docs/home.md
-   says how to take it), how many seconds the door takes to open, stand open and close, whether guests need to be shown the
-   way up, and which computer is always on. They write the login in `.env` themselves. Never ask for it in the chat, never
-   print it.
-2. **See it run**: `uv sync`, build the page, `cp -r example home`, `python -m door pretend`. Show them. This is what they get.
-3. **The portal**: fill in `[portal]` and `[town]`, then `python -m door doors`. It logs in and lists, and opens nothing.
+1. **Ask once, for everything**: the address of the page where they open the door, their street address and town, one photo
+   of the entrance and where they stood (docs/home.md says how), how wide and high the door is, how many seconds it takes
+   to open, stands open and takes to close, whether guests need to be shown the way up, and which computer is always on.
+   They write the login in `.env` themselves. Never ask for it in the chat, never print it.
+2. **See it run**: build the page, `cp -r example home`, `uv run python -m door pretend`. Show them. This is what they get.
+3. **The portal**: fill in `[portal]` and `[town]`, then list the doors. It logs in and lists, and opens nothing.
    If the login fails, stop and say so: several tries can lock their account.
 4. **The painting everything is made from**: three tries, look at them yourself next to the photo, and drop those where
    something is missing, added or on the wrong side. Let them choose among the rest. This is the one choice that
    is theirs.
 5. **All the others**, then look at every one of them, not only at what the tool says.
-6. **Measure**: zoom into the painting around the door, the handle and each ledge, and read the pixels off there. A guess
-   from the whole picture is 10 pixels off, and it shows. Look at `check.png` zoomed in, fix, repeat.
-7. **Look at the page**, in a browser at phone size, with `pretend`: the door halfway open and wide open, `autumn-wet`,
-   `snow-grey`, `winter-night`, and the page without a key. Ring the bell with the link it prints.
+6. **Measure** with `tools.paint home zoom`, one corner at a time: a guess from the whole picture is 10 pixels off, and it
+   shows. Write the numbers down and zoom again: now your lines are in it, and have to lie on what they mean. Then `check`.
+7. **Look at the page**, in a browser at phone size, with `pretend`: the door halfway and wide open, then `autumn-wet`,
+   `snow-grey` and `winter-night` with the weather link it prints, someone ringing, and the page without a key.
 8. **Host it**, give it an address, lend them the first key, and stay until it is on their Home Screen.
 
-`python -m door` and `POST /open` are the real thing. Never open the real door to test something, and never run a second
+`python -m door` without a word after it and `POST /open` are the real thing. Never open the real door to test something, and never run a second
 copy next to one that runs: both would answer the same calls. The first real opening is theirs, standing at the door.
 
 Their photo, their address, their faces and their keys stay in `home/`, `data/` and `.env`, which git ignores. Don't commit

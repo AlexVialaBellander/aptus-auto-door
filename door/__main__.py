@@ -1,7 +1,7 @@
 """python -m door                runs the service, with the portal login in DOOR_USERNAME and DOOR_PASSWORD
 python -m door doors          the street doors that login may open, to pick one for home.toml. Opens nothing
 python -m door lend Anna      a key for someone who lives here: open the link it prints on their phone
-python -m door pretend        nothing is real, so nothing opens. `pretend snow-grey` shows that weather"""
+python -m door pretend        only the weather is real, nothing opens. `pretend snow-grey` picks that too"""
 
 import asyncio
 import logging
@@ -26,7 +26,7 @@ from .home import Home, load
 from .keys import Keys
 from .pretend import FakePortal, portal_of
 from .push import Push
-from .scene import Scene
+from .scene import SCENES, Scene
 
 ROOT = Path(__file__).parent.parent
 PORT = 8460
@@ -46,6 +46,8 @@ def real_portal(home: Home) -> Portal:
 def make(
     home: Home, portal: Portal, data: Path, weather: Callable[[], Awaitable[Scene]] | None = None
 ) -> Door:
+    if home.missing:
+        sys.exit(f"{home.paintings} lacks {', '.join(home.missing)}. docs/home.md says how to make them.")
     faces, calls, push = Faces(data / "faces"), Calls(data / "calls"), Push(data / "push.pem")
     return Door(home, portal, Keys(data / "keys.sqlite"), faces, calls, push, weather=weather)
 
@@ -57,16 +59,21 @@ def serve(app: Starlette) -> None:
     uvicorn.run(app, host=host, port=PORT, access_log=False, log_level="warning")
 
 
+def pretend_scene(painting: str) -> Scene:
+    falls = "rain" if painting.endswith("wet") else "snow" if painting == "snow-grey" else "nothing"
+    return Scene(painting, falls, "")
+
+
 def pretend(home: Home, painting: str | None) -> None:
     """With an empty folder and a portal of our own. GET /ring, and someone calls for 20 seconds."""
+    if painting and painting not in SCENES:
+        sys.exit(f"The weather can be {', '.join(SCENES)}.")
     home = home.model_copy(update={"link": None})
     visitor = home.folder / "visitor.jpg"
-    portal = FakePortal(photo=visitor.read_bytes() if visitor.exists() else None)
+    portal = FakePortal(home.portal.door, photo=visitor.read_bytes() if visitor.exists() else None)
 
     async def weather() -> Scene:
-        light = (painting or "").split("-")[-1]
-        falling = "snow" if painting == "snow-grey" else "rain" if light == "wet" else "nothing"
-        return Scene(painting or "", falling, "")
+        return pretend_scene(painting or "")
 
     async def ring(_: Request) -> Response:
         portal.calling = True
@@ -76,11 +83,20 @@ def pretend(home: Home, painting: str | None) -> None:
     with TemporaryDirectory() as folder:
         door = make(home, portal_of(portal), Path(folder), weather if painting else None)
         app = create_app(door)
-        app.router.routes.insert(0, Route("/ring", ring))
+
+        async def change(request: Request) -> Response:
+            wanted = request.path_params["painting"]
+            if wanted not in SCENES:
+                return PlainTextResponse(f"It can be {', '.join(SCENES)}.", 404)
+            door.scene = pretend_scene(wanted)
+            return PlainTextResponse("Now load the page again.")
+
+        app.router.routes[:0] = [Route("/ring", ring), Route("/weather/{painting}", change)]
         way = home.way is not None
         print(f"Your key    {link(home, door.keys.lend('Anna', ends=None, home=True, way=way).secret)}")
         print(f"A guest's   {link(home, door.keys.lend('Oskar', int(time.time()) + 7200, way=way).secret)}")
-        print(f"Ring        http://localhost:{PORT}/ring", flush=True)
+        print(f"Ring        http://localhost:{PORT}/ring")
+        print(f"Weather     http://localhost:{PORT}/weather/snow-grey", flush=True)
         serve(app)
 
 

@@ -25,7 +25,7 @@ cp -r example home
 docker compose run --rm --build --service-ports door pretend
 ```
 
-Open the link it prints. `pretend snow-grey` shows another kind of weather.
+Open the first link it prints. The others make someone ring and change the weather.
 
 ## Make it yours
 

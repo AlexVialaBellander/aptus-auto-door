@@ -12,6 +12,9 @@ const FPS = 30
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)")
 
 const { entrance, tree, windows } = street
+const PANES = street.glass.length ? street.glass.flat() : street.door
+const [ACROSS, UP] = [PANES.map(([x]) => x), PANES.map(([, y]) => y)]
+const GLASS = [Math.min(...ACROSS), Math.min(...UP), Math.max(...ACROSS), Math.max(...UP)] as const
 const TALL = FOOT - street.door[1][1] // of the door, in pixels
 const [ROOT, TOP] = tree ? [tree.foot, tree.top] : [[0, HIGH] as const, 0]
 
@@ -25,7 +28,7 @@ uniform float seconds, since, searching, locked;
 uniform vec3 press;         // where on the painting, and how long ago
 
 const vec2 REAL = vec2(${WIDE}., ${HIGH}.);
-const vec4 ENTRANCE = ${vec4(entrance)};
+const vec4 ENTRANCE = ${vec4(entrance)}, GLASS = ${vec4(GLASS)};
 
 float chance(vec2 at) { return fract(sin(dot(at, vec2(12.9898, 78.233))) * 43758.5453); }
 float cloud(vec2 at) {
@@ -55,7 +58,7 @@ float passer(vec2 at) {
   float turn = floor(seconds / 13.), on = (fract(seconds / 13.) * 13. - 2.) / 5.5;
   if (on < 0. || on > 1.) return 0.;
   float way = chance(vec2(turn, 5.)) < .5 ? 1. : -1.;
-  vec2 q = (at * REAL - vec2(${((entrance[0] + entrance[2]) / 2 + 7).toFixed(1)}, ${(FOOT + 5).toFixed(1)})) * ${(273 / TALL).toFixed(3)} - vec2(way * (on - .5) * 348., 0.);
+  vec2 q = (at * REAL - vec2(${((GLASS[0] + GLASS[2]) / 2).toFixed(1)}, ${(FOOT + 5).toFixed(1)})) * ${(273 / TALL).toFixed(3)} - vec2(way * (on - .5) * 348., 0.);
   float step_ = sin(on * 24.), body = limb(q, vec2(0., -178.), vec2(0., -105.), 25.);
   body = min(body, length((q - vec2(way * 3., -222.)) * vec2(1., .85)) - 17.);
   body = min(body, min(limb(q, vec2(0., -100.), vec2(24. * step_, 0.), 11.), limb(q, vec2(0., -100.), vec2(-24. * step_, 0.), 11.)));
@@ -72,7 +75,7 @@ vec3 street(vec2 at) {
   vec3 color = part(0., at);
   float glass = 1. - smoothstep(.16, .42, max(color.r, max(color.g, color.b)));
   color = mix(color, vec3(.95, .62, .24) * (.6 + .4 * cloud(at * 40.)), room(at) * glass);
-  float warm = smoothstep(.12, .3, color.r - color.b) * within(at, ENTRANCE);
+  float warm = smoothstep(.12, .3, color.r - color.b) * within(at, GLASS);
   color *= 1. - .86 * warm * passer(at);
 
   // A car goes by: its light crosses the house, and the tree's shadow runs the other way.

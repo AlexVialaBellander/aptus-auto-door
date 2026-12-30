@@ -108,6 +108,14 @@ class Home(Part):
     def paintings(self) -> Path:
         return self.folder / "paintings"
 
+    @property
+    def missing(self) -> list[str]:
+        """What the page can't be drawn without."""
+        needed = ["winter-night", "doorway", "characters"]
+        needed += ["near"] if self.street.tree else []
+        needed += ["way"] if self.way else []
+        return [name for name in needed if not (self.paintings / f"{name}.webp").exists()]
+
     def painting(self, wanted: str) -> str:
         """The one that comes closest, for a home that isn't painted in every weather."""
         season, light = wanted.split("-")

@@ -8,6 +8,8 @@ python -m tools.paint home snow-sun doorway      only these, and what they are m
 python -m tools.paint home way [photo.jpg ...]   three tries at the way up
 python -m tools.paint home check                 what is missing or has moved. Makes the two small pictures the page
                                                  needs, and draws home.toml over the paintings, to look at: check.png
+python -m tools.paint home zoom summer-sun 480 800 720 960
+                                                 that piece (left, top, right, bottom) big and with a ruler: zoom.png
 
 It asks Codex, which paints with the ChatGPT plan it is signed in to. With --print it only prints what to ask, and which
 pictures to send along, for any other image model that can edit a picture."""
@@ -24,7 +26,8 @@ import cv2
 import numpy as np
 from cv2.typing import MatLike
 
-from door.home import Home, Way, load
+from door.home import Home, load
+from door.scene import SCENES
 
 HAND = (
     Path(__file__).parent.parent / "example" / "paintings"
@@ -127,11 +130,7 @@ def made_from(name: str) -> str:
 
 
 def everything(home: Home) -> list[str]:
-    """Rain takes the snow away, so there is no wet snow."""
-    scenes = [
-        f"{season}-{light}" for season in SEASONS for light in LIGHTS if (season, light) != ("snow", "wet")
-    ]
-    return [*scenes, "doorway", *(["bare"] if home.street.tree else [])]
+    return [*SCENES, "doorway", *(["bare"] if home.street.tree else [])]
 
 
 def words(home: Home, name: str) -> str:
@@ -307,12 +306,21 @@ def make_small(home: Home) -> None:
     save(sheet, home.paintings / "characters.webp")
 
 
+type Drawn = tuple[
+    Sequence[Sequence[float]], tuple[int, int, int], bool
+]  # its spots, its colour, and if it closes
+
+
 def draw(
-    picture: MatLike, spots: Sequence[Sequence[float]], color: tuple[int, int, int], closed: bool = True
+    picture: MatLike, lines: list[Drawn], times: int = 1, corner: tuple[int, int] = (0, 0), thick: int = 2
 ) -> None:
-    cv2.polylines(
-        picture, [np.array(spots, np.float32).round().astype(np.int32)], closed, color, 2, cv2.LINE_AA
-    )
+    for spots, color, closed in lines:
+        if not len(spots):
+            continue
+        at = ((np.array(spots, np.float32) - corner) * times).round().astype(np.int32)
+        cv2.polylines(picture, [at], closed, color, thick, cv2.LINE_AA)
+        if len(spots) == 1:
+            cv2.circle(picture, tuple(map(int, at[0])), 9, color, thick)
 
 
 def check(home: Home) -> None:
@@ -330,14 +338,41 @@ def check(home: Home) -> None:
         if off > MOVED:
             print(f"{name}: the entrance is {off:.0f} pixels off. Delete it and paint it again.")
     make_small(home)
-    sheets = [street_lines(home, sun), read(home.paintings / "doorway.webp")]
-    sheets += [read(home.paintings / "near.webp")] if home.street.tree else []
-    sheets += [way_lines(home.way, read(home.paintings / "way.webp"))] if home.way else []
+    draw(sun, lines_in(home, "summer-sun"))
+    sheets = [sun, read(home.paintings / "doorway.webp")]
+    if home.street.tree:
+        sheets.append(read(home.paintings / "near.webp"))
+    if home.way:
+        way = read(home.paintings / "way.webp")
+        draw(way, lines_in(home, "way"))
+        sheets.append(way)
     high = [cv2.resize(sheet, (round(sheet.shape[1] * HIGH / sheet.shape[0]), HIGH)) for sheet in sheets]
     cv2.imwrite(str(home.folder / "check.png"), np.hstack(high))
     print(
-        f"Now look at {home.folder}/check.png: the door red with a dot at its bottom hinge, glass green, handle yellow."
+        f"Now look at {home.folder}/check.png, from the left: {LEGEND}. Then the doorway, the tree and the way."
     )
+
+
+def zoom(home: Home, name: str, left: int, top: int, right: int, bottom: int) -> None:
+    """A piece of a painting, big, with a ruler along it and the lines as thin as a hair."""
+    piece = read(home.paintings / f"{name}.webp")[top:bottom, left:right]
+    if not piece.size:
+        sys.exit("Left, top, right, bottom, in pixels of the painting.")
+    times = max(1, min(12, 1400 // max(piece.shape[:2])))
+    big = cv2.resize(piece, None, fx=times, fy=times, interpolation=cv2.INTER_CUBIC)
+    draw(big, lines_in(home, name), times, (left, top), thick=1)
+    sheet = cv2.copyMakeBorder(big, 30, 0, 50, 0, cv2.BORDER_CONSTANT)
+    step = next(step for step in (5, 10, 20, 50, 100) if step * times >= 45)
+    for x in range(-(-left // step) * step, right, step):
+        at = 50 + (x - left) * times
+        cv2.line(sheet, (at, 22), (at, 34), WHITE)
+        cv2.putText(sheet, str(x), (at - 14, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.4, WHITE, 1, cv2.LINE_AA)
+    for y in range(-(-top // step) * step, bottom, step):
+        at = 30 + (y - top) * times
+        cv2.line(sheet, (42, at), (54, at), WHITE)
+        cv2.putText(sheet, str(y), (6, at + 4), cv2.FONT_HERSHEY_SIMPLEX, 0.4, WHITE, 1, cv2.LINE_AA)
+    cv2.imwrite(str(home.folder / "zoom.png"), sheet)
+    print(f"{home.folder}/zoom.png is {times} times as big. {LEGEND}.")
 
 
 RED, GREEN, BLUE, YELLOW, WHITE = (
@@ -349,35 +384,32 @@ RED, GREEN, BLUE, YELLOW, WHITE = (
 )
 
 
-def street_lines(home: Home, picture: MatLike) -> MatLike:
+LEGEND = "the door red with a dot at its bottom hinge, glass green, handle yellow, ledges and tree blue, entrance, light and windows white"
+
+
+def lines_in(home: Home, name: str) -> list[Drawn]:
+    """What home.toml says is where, in the entrance or in the way up."""
+    lines: list[Drawn] = []
+    if name == "way":
+        if home.way:
+            lines += [(step.path, BLUE, False) for step in home.way.steps]
+            lines.append((home.way.door, RED, True))
+        return lines
     street, tree = home.street, home.street.tree
-    lines = picture.copy()
-    for left, top, right, bottom in (
-        street.entrance,
-        *([street.light] if street.light else []),
-        *street.windows,
-    ):
-        draw(lines, [(left, top), (right, top), (right, bottom), (left, bottom)], WHITE)
-    draw(lines, street.door, RED)
-    cv2.circle(lines, (int(street.door[0][0]), int(street.door[0][1])), 9, RED, -1)
-    for pane in street.glass:
-        draw(lines, pane, GREEN)
-    draw(lines, street.handle, YELLOW, closed=False)
-    for x, y, to_x, to_y in (*street.ledges, *(tree.ledges if tree else [])):
-        draw(lines, [(x, y), (to_x, to_y)], BLUE, closed=False)
-    if tree:
-        draw(lines, [tree.foot, (tree.foot[0], tree.top)], BLUE, closed=False)
+    boxes = [street.entrance, *([street.light] if street.light else []), *street.windows]
+    lines += [([(a, b), (c, b), (c, d), (a, d)], WHITE, True) for a, b, c, d in boxes]
+    lines += [(pane, GREEN, True) for pane in street.glass]
+    lines += [
+        ([(a, b), (c, d)], BLUE, False) for a, b, c, d in (*street.ledges, *(tree.ledges if tree else []))
+    ]
+    lines += [([tree.foot, (tree.foot[0], tree.top)], BLUE, False)] if tree else []
+    lines.append((street.handle, YELLOW, False))
+    lines.append((street.door, RED, True))
+    lines.append(([street.door[0]], RED, False))
     return lines
 
 
-def way_lines(way: Way, picture: MatLike) -> MatLike:
-    for step in way.steps:
-        draw(picture, step.path, BLUE, closed=False)
-    draw(picture, way.door, RED)
-    return picture
-
-
-def main() -> None:
+def main() -> None:  # noqa: C901
     only_print = "--print" in sys.argv
     match [word for word in sys.argv[1:] if word != "--print"]:
         case [folder, *what] if what:
@@ -388,6 +420,8 @@ def main() -> None:
     match what:
         case ["check"]:
             check(home)
+        case ["zoom", name, *numbers] if len(numbers) == 4 and all(number.isdigit() for number in numbers):
+            zoom(home, name, *map(int, numbers))
         case ["photo", photo]:
             text, pictures = words(home, "summer-sun"), [Path(photo), HAND / "summer-sun.webp"]
             if only_print:

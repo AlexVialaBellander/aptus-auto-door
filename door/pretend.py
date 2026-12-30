@@ -18,12 +18,13 @@ NO_PICTURE = Path(__file__).parent / "no_picture.png"
 LOGIN = """<form><input name="__RequestVerificationToken" type="hidden" value="tok" />
 <input id="PasswordSalt" name="PasswordSalt" type="hidden" value="77" /><input name="UserName" /></form>"""
 SALT = 77
-LOCK = """<html><div id="entranceDoor_6"><div>Entr&#233;<br /><span>Street door</span></div>
+LOCK = """<html><div id="entranceDoor_DOOR"><div>Entr&#233;<br /><span>Street door</span></div>
 <button>L&#229;s upp</button></div><script>if (status == "Unauthorize") logIn()</script></html>"""
 
 
 @dataclass
 class FakePortal:
+    door: int = 6
     username: str = "anna"
     password: str = "secret"  # noqa: S105
     says: str = "Dörren är upplåst"
@@ -62,8 +63,8 @@ class FakePortal:
             return Response(status_code=500)
         match request.path_params.get("what", ""):
             case "":
-                return HTMLResponse(LOCK)
-            case "UnlockEntryDoor/6":
+                return HTMLResponse(LOCK.replace("DOOR", str(self.door)))
+            case what if what == f"UnlockEntryDoor/{self.door}":
                 await asyncio.sleep(self.slow)
                 self.opened += self.says == "Dörren är upplåst"
                 return JSONResponse({"StatusText": self.says, "HeaderStatusText": "Status"})
@@ -85,4 +86,4 @@ class FakePortal:
 
 
 def portal_of(fake: FakePortal, password: str = "secret") -> Portal:  # noqa: S107
-    return Portal("http://portal/AptusPortal", 6, "anna", password, fake.transport())
+    return Portal("http://portal/AptusPortal", fake.door, "anna", password, fake.transport())

@@ -139,11 +139,17 @@ function partsOf(): OffscreenCanvas {
   return drawn
 }
 
-/** Fill the frame, and keep the tree and the door in it. */
+const ROOM = 0.04 // around the tree and the entrance
+const ACROSS = [entrance[0], entrance[2], street.tree?.foot[0] ?? entrance[0]]
+const [FROM, TO] = [Math.min(...ACROSS) / WIDE - ROOM, Math.max(...ACROSS) / WIDE + ROOM]
+
+/** Fill the frame, and keep the tree and the entrance in it. */
 export function framing(wide: number, high: number) {
   const [shape, painted] = [wide / high, WIDE / HIGH]
   const [w, h] = shape < painted ? [shape / painted, 1] : [1, painted / shape]
-  return { left: (1 - w) * 0.42, top: (1 - h) * 0.94, width: w, height: h }
+  const within = (left: number, least: number, most: number) => Math.min(Math.max(left, least), most)
+  const left = TO - FROM < w ? within((1 - w) * 0.42, TO - w, FROM) : (FROM + TO - w) / 2
+  return { left: within(left, 0, 1 - w), top: (1 - h) * 0.94, width: w, height: h }
 }
 
 export type Easel = { gl: WebGLRenderingContext; start: () => void; set: (name: string) => WebGLUniformLocation | null }

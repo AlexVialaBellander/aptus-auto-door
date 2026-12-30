@@ -21,7 +21,7 @@ hall = "A pale terrazzo floor, warm plaster walls with a dark green lower half, 
 entrance = [440, 680, 840, 1300]
 door = [[704, 1248], [703, 825], [502, 828], [501, 1245.5]]
 size = [1, 2.1]
-eye = [-0.75, 1.6, 8]
+eye = [-1.75, 1.6, 8]
 seconds = [5, 5, 5]
 glass = [
   [[537, 855], [666, 853.5], [666, 1174], [537, 1175]],

@@ -11,6 +11,13 @@ type Season = Literal["spring", "summer", "autumn", "winter", "snow"]
 type Light = Literal["sun", "grey", "wet", "night"]
 type Falling = Literal["nothing", "rain", "snow"]
 
+# Rain takes the snow away, so there is no wet snow.
+SCENES = [
+    f"{season}-{light}"
+    for season in ("spring", "summer", "autumn", "winter", "snow")
+    for light in ("sun", "grey", "wet", "night")
+    if (season, light) != ("snow", "wet")
+]
 FORECAST = "https://api.open-meteo.com/v1/forecast"  # free, and needs no account
 ASK = {
     "current": "temperature_2m,weather_code,is_day,snow_depth",
