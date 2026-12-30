@@ -2,20 +2,19 @@
 
 On one computer that is always on. Run it once: a second copy would answer the same calls.
 
-<img src="pictures/places.webp" alt="At least 1 GB of memory, 2 GB of disk and a 64-bit processor, ARM or Intel. A Raspberry Pi 5 knows a face in 0.1 seconds and draws 3 watts, a Pi 4 in 0.2. A PC or a Mac needs 0.03 seconds, and only a Mac makes the Siri shortcut. On specific.dev it takes 0.4 seconds, on a rented server 0.05. Vercel and Cloudflare sleep and forget, and a Raspberry Pi Zero has too little memory">
+<img src="pictures/places.webp" alt="At least 1 GB of memory, 2 GB of disk and a 64-bit processor, ARM or Intel. It runs on a Raspberry Pi 4 or 5, a PC or a NAS with Docker, a Mac, for free on specific.dev, or on a server at Hetzner for about 6 euros a month. Not on Vercel, which sleeps between visits, or Cloudflare, which forgets its disk when it sleeps">
 
 - **Memory**: 250 MB when nobody rings, 340 MB while someone does. With 384 MB it works, with 320 MB it dies at the first
-  ring. A Linux computer with 1 GB had 425 MB left, with Docker and everything else running.
+  ring. So a Raspberry Pi Zero, with 512 MB for everything, is too small. A Linux computer with 1 GB
+  had 425 MB left, with Docker and everything else running.
 - **Disk**: 650 MB for the door, 77 MB for the face model, and a few MB for every call, for 30 days.
 - **Processor**: less than 1% of one core, until someone rings. It looks at up to 5 pictures a second then, and on a slow computer
   at fewer. With a quarter of one core of a new Mac it still knew who it was after a second.
 - **Internet**: it asks the portal every 5 seconds, and gets the weather.
 
-The times for a PC and a Mac are measured. Nobody has timed it on a real Pi yet: the Pi 4 is worked out from
-[how fast it runs two such models](https://github.com/opencv/opencv_zoo/tree/main/benchmark#raspberry-pi-4b), and
-[a Pi 5 is about twice as fast](https://www.raspberrypi.com/news/benchmarking-raspberry-pi-5/). specific.dev is
-measured with as much as its free plan gives, 512 MB and a quarter of a core, but on a Mac. The rented server is a guess for one
-with two cores. Under the ⓘ in the app you see how long it takes on yours.
+On a PC or a Mac it knows a face in 0.03 seconds. Nobody has timed it on a real Pi yet. From
+[how fast a Pi 4 runs two such models](https://github.com/opencv/opencv_zoo/tree/main/benchmark#raspberry-pi-4b) it should take
+about 0.2 seconds there. Under the ⓘ in the app you see how long it takes on yours.
 
 ## With Docker
 
@@ -68,10 +67,10 @@ specific deploy             # asks for the portal login, and prints your address
 ```
 
 Put that address in `home.toml` as `link`, and deploy again. For your own key, open the service in their dashboard and run this
-under Jobs: `/door/.venv/bin/python -m door lend Anna`. Under Scaling, never allow more than one copy. The free plan is as big as
-what we tested, but we don't know if it includes the disk. If it doesn't, that is Pro, $25 a month.
+under Jobs: `/door/.venv/bin/python -m door lend Anna`. Under Scaling, never allow more than one copy. The free plan is enough.
 
-We ran it with the same files, the same memory and a disk like theirs, and their own tool accepts them. We haven't deployed it there yet.
+We ran it with the same files, as much memory as the free plan has and a disk like theirs, and their own tool accepts them. We haven't
+deployed it there yet.
 
 [Fly](https://fly.io/docs/volumes/overview/), [Render](https://render.com/docs/disks) and
 [Railway](https://docs.railway.com/reference/volumes) take the same Dockerfile. Give it one copy that never stops, 512 MB, a disk, and

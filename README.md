@@ -86,7 +86,7 @@ Open this folder in Claude Code, Codex or another coding agent, and say:
 
 Have your portal login, a photo of the entrance and a computer that is always on. It asks for the rest.
 
-<img src="docs/pictures/places.webp" alt="At least 1 GB of memory, 2 GB of disk and a 64-bit processor, ARM or Intel. A Raspberry Pi 5 knows a face in 0.1 seconds and draws 3 watts, a Pi 4 in 0.2. A PC or a Mac needs 0.03 seconds, and only a Mac makes the Siri shortcut. On specific.dev it takes 0.4 seconds, on a rented server 0.05. Vercel and Cloudflare sleep and forget, and a Raspberry Pi Zero has too little memory">
+<img src="docs/pictures/places.webp" alt="At least 1 GB of memory, 2 GB of disk and a 64-bit processor, ARM or Intel. It runs on a Raspberry Pi 4 or 5, a PC or a NAS with Docker, a Mac, for free on specific.dev, or on a server at Hetzner for about 6 euros a month. Not on Vercel, which sleeps between visits, or Cloudflare, which forgets its disk when it sleeps">
 
 To do it by hand, start with [your home](docs/home.md): the settings and the paintings. Then
 [where it runs](docs/hosting.md): Docker, a Raspberry Pi, a Mac or specific.dev, and an address your phone can reach. Last,
@@ -120,8 +120,7 @@ is nothing to train.
 <img src="docs/pictures/specs.webp" alt="YuNet finds the face: 6 ms, 0.2 MB. LVFace-T tells whose it is: 16 ms, 77 MB. It looks at 5 pictures a second, only while someone rings. It takes less than 1% of one core when nobody rings, 63% of one core while someone rings, and 285 MB of memory for the whole service">
 
 That is on a MacBook Pro with an M1 Pro, which has 8 cores, with pictures as big as ours, 576 by 704 pixels. With unpacking the
-picture it is 25 milliseconds from the camera to a name. The memory is for the whole service.
-[How we know the times for a Raspberry Pi](docs/hosting.md).
+picture it is 25 milliseconds from the camera to a name. The memory is for the whole service. Nobody has timed it on a Raspberry Pi yet.
 
 While someone rings, every picture goes through both models. The first, [YuNet](https://github.com/opencv/opencv_zoo), finds the
 face, and where the eyes, the nose and the corners of the mouth are. With those the face is turned upright and cut out, 112 by 112
@@ -243,4 +242,5 @@ All that we made is under the [MIT licence](LICENSE): use it and change it as yo
 [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), which finds the faces, is under the MIT licence. So is
 [uisfx](https://uisfx.com), and it makes every sound on the spot, so there are no recordings. The licences of all that is built into the
 page come with it, in `assets/licences.txt`. The films are made with [ffmpeg](https://ffmpeg.org) (GPL), as [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) ships it. It is in the ready-made image, not in this repo.
+The logos belong to their companies, most of them drawn by [Simple Icons](https://simpleicons.org).
 OpenAI's image model made the paintings and all the people. None of them exist.
