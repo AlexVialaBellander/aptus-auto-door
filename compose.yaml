@@ -1,6 +1,6 @@
 services:
   door:
-    image: ghcr.io/alexvialabellander/door # ready-made, for ARM and Intel
+    image: ghcr.io/alexvialabellander/aptus-auto-door # ready-made, for ARM and Intel
     build: . # only with --build, when you have changed the code
     restart: unless-stopped # also after the machine has been off
     env_file: [{ path: .env, required: false }] # the portal login

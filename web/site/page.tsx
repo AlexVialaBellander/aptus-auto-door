@@ -11,7 +11,7 @@ import { calm, Compare, Numbers, Weathers } from "./figures"
 import { Places } from "./places"
 import { GUEST, OWNER, type Caller, type PretendDoor } from "./pretend"
 
-const REPO = "https://github.com/AlexVialaBellander/door"
+const REPO = "https://github.com/AlexVialaBellander/aptus-auto-door"
 
 export function Page({ door }: { door: PretendDoor }) {
   return (
@@ -83,8 +83,8 @@ export function Page({ door }: { door: PretendDoor }) {
               web page. A computer at your home logs in there and does the same.
             </p>
             <p>
-              Something else at your door? Then it needs three things: open, is someone ringing, and a picture.{" "}
-              <Out to={`${REPO}#not-aptus`}>One file to write</Out>
+              Another entry system, a smart lock, Home Assistant? Only one small file knows about Aptus.{" "}
+              <Out to={`${REPO}#no-aptus-one-prompt`}>One prompt will probably do</Out>
             </p>
           </>
         }
@@ -120,7 +120,9 @@ function Spread(props: { title: string; text: ReactNode; behind?: ReactNode; chi
         <Title
           className={cn(
             "font-semibold text-balance text-foreground",
-            props.first ? "wide:text-8xl text-5xl" : "wide:text-[clamp(1.75rem,2.7vw,3rem)]/[1.2] text-3xl/9"
+            props.first
+              ? "wide:text-[clamp(3rem,5.6vw,6.5rem)]/[1.05] text-5xl/12"
+              : "wide:text-[clamp(1.75rem,2.7vw,3rem)]/[1.2] text-3xl/9"
           )}
         >
           {props.title}
@@ -230,7 +232,7 @@ function First({ door }: { door: PretendDoor }) {
   return (
     <Spread
       first
-      title="Door"
+      title="Aptus auto door"
       text={
         <>
           <p>Open your street door from your phone, see who is ringing, and lend out keys that run out.</p>

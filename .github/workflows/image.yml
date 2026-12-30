@@ -12,10 +12,10 @@ concurrency:
   group: image
   cancel-in-progress: true
 env:
-  IMAGE: ghcr.io/alexvialabellander/door
+  IMAGE: ghcr.io/alexvialabellander/aptus-auto-door
 jobs:
   publish:
-    if: github.repository == 'AlexVialaBellander/door'
+    if: github.repository == 'AlexVialaBellander/aptus-auto-door'
     strategy:
       matrix:
         include:

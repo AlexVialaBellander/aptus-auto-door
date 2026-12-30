@@ -1,4 +1,4 @@
-# Door
+# Aptus Auto Door
 
 Open your street door from your phone, see who is ringing, and lend out keys that run out.
 
@@ -189,13 +189,38 @@ tree out of that:
 That, and how the snow gets its distance, how the door finds its perspective and how the way up was built, is in
 [How the paintings work](docs/paintings.md). To make your own by hand, go through [your home](docs/home.md) step by step.
 
-## Not Aptus?
+## Whose work is in it
 
-Then it is probably still easy. Keys, faces, films, paintings and Siri know nothing about Aptus. They ask the building for three
-things: open the door, is someone ringing, and a picture from the camera. The last two can be left out.
+All that we made is under the [MIT licence](LICENSE): use it and change it as you like. These are the exceptions:
 
-Say you have a small network relay, like a Shelly, wired to the button that opens the door on the entry phone in your
-hall. Then this is all of it:
+- **The model that knows faces**, LVFace-T. Its [makers](https://huggingface.co/bytedance-research/LVFace) share the code freely, but the
+  model itself only for non-commercial research. So it isn't in here: your door gets it from them the first time it starts, and whether that is
+  fine for your door is up to you.
+- **The weather**, from [Open-Meteo](https://open-meteo.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Free as long as
+  you don't earn money with it.
+- **The grey icon** in `door/no_picture.png` is from the Aptus portal. Only the pretend door shows it.
+
+[YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), which finds the faces, is under the MIT licence. So is
+[uisfx](https://uisfx.com), and it makes every sound on the spot, so there are no recordings. The licences of all that is built into the
+page come with it, in `assets/licences.txt`. The films are made with [ffmpeg](https://ffmpeg.org) (GPL), as [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) ships it. It is in the ready-made image, not in this repo.
+The logos belong to their companies, most of them drawn by [Simple Icons](https://simpleicons.org).
+OpenAI's image model made the paintings and all the people. None of them exist.
+
+## No Aptus? One prompt
+
+Only one small file knows about Aptus. The rest, so keys, faces, films, paintings and Siri, asks for three things: open the door, is
+someone ringing, and a picture from the camera. The last two can be left out. So a coding agent can probably make all of this work
+with another entry system, a smart lock or something in your Home Assistant, from one prompt. Open the folder in one and paste:
+
+```text
+Make this work with [Home Assistant, a Nuki lock, a Shelly relay, ...] instead of Aptus.
+Its API is described here: [link]
+Write what door/building.py asks for in a file of its own, use it instead of aptus(home) in
+door/__main__.py, take its login from the environment, and test it against a pretend one.
+Never open the real door without asking me.
+```
+
+This is how little it has to write, for a Shelly relay wired to the button on the entry phone in your hall:
 
 ```python
 import httpx
@@ -221,26 +246,4 @@ class Relay:
         return None
 ```
 
-Use `Relay()` instead of `aptus(home)` in [door/\_\_main\_\_.py](door/__main__.py), and leave `[portal]` in the settings as it
-is in the example. If your system can also tell when someone rings and has a camera, fill in the other two, and the films and
-the faces work as well. [door/building.py](door/building.py) says what each of them should do.
-
-Or tell your agent: "We don't have Aptus, we have this instead", with a link to how yours works. We have run it against a
-pretend relay, not yet on another real door.
-
-## Whose work is in it
-
-All that we made is under the [MIT licence](LICENSE): use it and change it as you like. These are the exceptions:
-
-- **The model that knows faces**, LVFace-T. Its [makers](https://huggingface.co/bytedance-research/LVFace) share the code freely, but the
-  model itself only for non-commercial research. So it isn't in here: your door gets it from them the first time it starts, and whether that is
-  fine for your door is up to you.
-- **The weather**, from [Open-Meteo](https://open-meteo.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Free as long as
-  you don't earn money with it.
-- **The grey icon** in `door/no_picture.png` is from the Aptus portal. Only the pretend door shows it.
-
-[YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), which finds the faces, is under the MIT licence. So is
-[uisfx](https://uisfx.com), and it makes every sound on the spot, so there are no recordings. The licences of all that is built into the
-page come with it, in `assets/licences.txt`. The films are made with [ffmpeg](https://ffmpeg.org) (GPL), as [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) ships it. It is in the ready-made image, not in this repo.
-The logos belong to their companies, most of them drawn by [Simple Icons](https://simpleicons.org).
-OpenAI's image model made the paintings and all the people. None of them exist.
+We have run that one against a pretend relay, not yet on another real door.

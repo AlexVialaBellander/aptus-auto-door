@@ -1,6 +1,6 @@
 import { cn } from "cn"
 
-const GUIDE = "https://github.com/AlexVialaBellander/door/blob/main/docs/hosting.md"
+const GUIDE = "https://github.com/AlexVialaBellander/aptus-auto-door/blob/main/docs/hosting.md"
 
 const LEAST = [
   ["512 MB", "min. memory"],
