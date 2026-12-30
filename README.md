@@ -86,7 +86,7 @@ Open this folder in Claude Code, Codex or another coding agent, and say:
 
 Have your portal login, a photo of the entrance and a computer that is always on. It asks for the rest.
 
-<img src="docs/pictures/places.webp" alt="At least 1 GB of memory, 2 GB of disk and a 64-bit processor, ARM or Intel. It runs on a Raspberry Pi 4 or 5, a PC or a NAS with Docker, a Mac, for free on specific.dev, or on a server at Hetzner for about 6 euros a month. Not on Vercel, which sleeps between visits, or Cloudflare, which forgets its disk when it sleeps">
+<img src="docs/pictures/places.webp" alt="At least 512 MB of memory, 2 GB of disk and a 64-bit processor, ARM or Intel. It runs on a Raspberry Pi 4 or 5 but not a Zero, a PC or a NAS with Docker, a Mac, for free on specific.dev, or on a server at Hetzner for about 6 euros a month. Not on Vercel, which sleeps between visits, or Cloudflare, which forgets its disk when it sleeps">
 
 To do it by hand, start with [your home](docs/home.md): the settings and the paintings. Then
 [where it runs](docs/hosting.md): Docker, a Raspberry Pi, a Mac or specific.dev, and an address your phone can reach. Last,

@@ -2,11 +2,11 @@
 
 On one computer that is always on. Run it once: a second copy would answer the same calls.
 
-<img src="pictures/places.webp" alt="At least 1 GB of memory, 2 GB of disk and a 64-bit processor, ARM or Intel. It runs on a Raspberry Pi 4 or 5, a PC or a NAS with Docker, a Mac, for free on specific.dev, or on a server at Hetzner for about 6 euros a month. Not on Vercel, which sleeps between visits, or Cloudflare, which forgets its disk when it sleeps">
+<img src="pictures/places.webp" alt="At least 512 MB of memory, 2 GB of disk and a 64-bit processor, ARM or Intel. It runs on a Raspberry Pi 4 or 5 but not a Zero, a PC or a NAS with Docker, a Mac, for free on specific.dev, or on a server at Hetzner for about 6 euros a month. Not on Vercel, which sleeps between visits, or Cloudflare, which forgets its disk when it sleeps">
 
 - **Memory**: 250 MB when nobody rings, 340 MB while someone does. With 384 MB it works, with 320 MB it dies at the first
-  ring. So a Raspberry Pi Zero, with 512 MB for everything, is too small. A Linux computer with 1 GB
-  had 425 MB left, with Docker and everything else running.
+  ring. So give it 512 MB. That is for the door alone: a whole computer needs 1 GB, because Linux and Docker want some too. One with
+  1 GB had 425 MB left. A Raspberry Pi Zero has 512 MB for everything, which is too little.
 - **Disk**: 650 MB for the door, 77 MB for the face model, and a few MB for every call, for 30 days.
 - **Processor**: less than 1% of one core, until someone rings. It looks at up to 5 pictures a second then, and on a slow computer
   at fewer. With a quarter of one core of a new Mac it still knew who it was after a second.

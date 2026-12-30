@@ -1,13 +1,13 @@
 import { cn } from "cn"
 
 const LEAST = [
-  ["1 GB", "min. memory"],
+  ["512 MB", "min. memory"],
   ["2 GB", "min. disk"],
   ["64-bit", "ARM or Intel"],
 ]
 
 const PLACES = [
-  { logo: "raspberrypi", name: "Raspberry Pi 4 or 5", why: "The one to buy. It draws 3 watts." },
+  { logo: "raspberrypi", name: "Raspberry Pi 4 or 5", why: "The one to buy, at 3 watts. A Zero is too small." },
   { logo: "docker", name: "A PC or a NAS", why: "Any that runs Docker." },
   { logo: "apple", name: "A Mac", why: "The only one that makes the Siri shortcut." },
   { logo: "specific", name: "specific.dev", why: "Free, and you need no computer of your own." },
