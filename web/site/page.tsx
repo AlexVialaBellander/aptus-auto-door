@@ -367,8 +367,8 @@ function Last() {
       text={
         <>
           <p>
-            Open it in Claude Code, Codex or another coding agent, and say “set up the door for my home”. It asks for
-            the rest.
+            Get the folder, open it in Claude Code, Codex or another coding agent, and say “set up the door for my
+            home”. It asks for the rest.
           </p>
           <p>Have your Aptus login, a photo of the entrance and a computer that is always on.</p>
           <ToGitHub />
