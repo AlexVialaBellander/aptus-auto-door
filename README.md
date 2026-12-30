@@ -3,13 +3,35 @@
 Open your street door from your phone, see who is ringing, and lend out keys that run out.
 
 <p align="center">
-<img src="docs/pictures/open.webp" width="32%" alt="The painted door swings open, then a dotted line shows the way up the stairs">
-<img src="docs/pictures/ring.webp" width="32%" alt="Someone rings, the camera shows her, and the door is opened">
+<img src="docs/pictures/open.webp" width="32%" alt="The painted door swings open, then a dotted line shows the way up with the lift">
+<img src="docs/pictures/ring.webp" width="32%" alt="Someone rings, the live picture from the door camera shows her, and the door is opened">
 <img src="docs/pictures/keys.webp" width="32%" alt="Every key is its own moving pattern of code, shorter the sooner it ends">
 </p>
 
+- **Open the door** with one tap, or by asking Siri
+- **Lend a key** for an hour, a week or for good, and take it back when you like
+- **Show guests the way up**, from the street to your own door
+- **See who is ringing**, live from the door camera, wherever you are
+- **Know their faces**, and let the ones you choose in by themselves
+- **Look back** at everyone who rang, and every time a key was used
+- **Your own house** on the screen, painted, in the weather it has right now
+
 It is made for buildings where you can open the street door on an Aptus web page. It runs on a small computer at home, and
 does what you would do on that page. Everyone else only needs a link: no app store, no account.
+
+## Your door
+
+Tap Open, and the door on the page does what yours does. It unlocks, swings out, stands open and closes again, and the button
+counts down how long you have to go in. Then it shows the way up, until you're there.
+
+<p align="center">
+<img src="docs/pictures/way.webp" width="32%" alt="The way up, walked by a blue dot: into the lift, press 1, second door on the left">
+<img src="docs/pictures/siri.webp" width="32%" alt="Hey Siri, unlock the door. The door is open.">
+<img src="docs/pictures/info.webp" width="32%" alt="This door: opened, rang, milliseconds a face, and what it is built from">
+</p>
+
+Hands full? Siri gives you a shortcut with your key in it, and then you just ask. Behind the ⓘ is how often the door opened,
+how often someone rang, and what all of this is made of.
 
 ## Keys
 
@@ -31,29 +53,18 @@ out keys themselves.
 
 ## Who is ringing
 
-When someone rings, you see them, wherever you are. For people it should know, press + under Faces, write their name and add one
-clear photo from the front. More photos make it surer. From then on their name shows when they ring, and if you switch on
+When someone rings, you see them live, wherever you are. For people it should know, press + under Faces, write their name and add
+one clear photo from the front. More photos make it surer. From then on their name shows when they ring, and if you switch on
 "Auto-open" for them, the door opens by itself.
 
 <p align="center">
+<img src="docs/pictures/let-in.webp" width="32%" alt="Maja rings, is recognised on the live camera and let in">
 <img src="docs/pictures/add-face.webp" width="32%" alt="Oskar is added under Faces with a name and a photo, and may open the door by himself">
-<img src="docs/pictures/let-in.webp" width="32%" alt="Maja rings, is recognised and let in">
-<img src="docs/pictures/calls.webp" width="32%" alt="Everyone who rang under Calls, and the film of a courier with a bag of food">
+<img src="docs/pictures/calls.webp" width="32%" alt="Everyone who rang under Calls, and the film of a courier">
 </p>
 
 Everyone who rang is under Calls, also those it doesn't know, each with a film. The bell there sends a notification to your phone
 when someone rings or a key is used.
-
-## And the rest
-
-Way up shows the same guide whenever you want it. Siri gives you a shortcut with your key in it, and then you can just ask for the
-door. Behind the ⓘ is how often the door opened, how often someone rang, and what all of this is made of.
-
-<p align="center">
-<img src="docs/pictures/way.webp" width="32%" alt="The way up, walked by a blue dot: through the hall, up the stairs, the blue door">
-<img src="docs/pictures/siri.webp" width="32%" alt="Hey Siri, unlock the door. The door is open.">
-<img src="docs/pictures/info.webp" width="32%" alt="This door: opened, rang, milliseconds a face, and what it is built from">
-</p>
 
 ## Try it
 
@@ -64,8 +75,8 @@ cp -r example home
 docker compose run --rm --build --service-ports door pretend
 ```
 
-Open the first link it prints. The others make Maja ring, who it already knows, and change the weather. None of the people in
-these pictures exist, an image model made them.
+Open the first link it prints. The others make Maja ring, who it already knows, and change the weather. None of
+the people in these pictures exist either, an image model made them.
 
 ## Set it up
 
@@ -99,20 +110,26 @@ one to change.
 
 ## How it knows a face
 
-<img src="docs/pictures/face.webp" alt="A face is found, turned upright, made into 512 numbers and compared with a saved photo. These two pictures score 0.86, and 0.32 is enough to open the door">
+<img src="docs/pictures/face.webp" alt="A face is found, turned upright, made into 512 numbers and compared with a saved photo. These two pictures score 0.87, and 0.32 is enough to open the door">
 
-This happens on your own computer. No picture of anyone is sent anywhere, and there is nothing to train.
+This happens on your own computer, with two small models and no graphics card. No picture of anyone is sent anywhere, and there
+is nothing to train.
 
-While someone rings, every picture from the camera goes through two small models. The first,
-[YuNet](https://github.com/opencv/opencv_zoo), finds the face, and where the eyes, the nose and the corners of the mouth are.
-With those the face is turned upright and cut out, 112 by 112 pixels. The second,
-[LVFace](https://huggingface.co/bytedance-research/LVFace), makes 512 numbers of it. It has learned to give nearly the same
-numbers for two pictures of one person, and quite different ones for two people. Multiply the numbers from the camera with
-the ones from a saved photo, add it all up, and you have a score. 1 is the very same picture. Of all the photos you saved, the
-best score counts. The two pictures above score high because an image model made both. Real people at our door get less.
+<img src="docs/pictures/specs.webp" alt="YuNet finds the face: 6 ms, 0.2 MB. LVFace-T tells whose it is: 16 ms, 77 MB. It looks at 5 pictures a second, only while someone rings. It takes less than 1% of one core when nobody rings, 63% of one core while someone rings, and 285 MB of memory for the whole service">
+
+That is on a MacBook Pro with an M1 Pro, which has 8 cores, with pictures as big as ours, 576 by 704 pixels. With unpacking the
+picture it is 25 milliseconds from the camera to a name. The memory is for the whole service. Nobody has timed it on a Raspberry Pi yet.
+
+While someone rings, every picture goes through both models. The first, [YuNet](https://github.com/opencv/opencv_zoo), finds the
+face, and where the eyes, the nose and the corners of the mouth are. With those the face is turned upright and cut out, 112 by 112
+pixels. The second, [LVFace](https://huggingface.co/bytedance-research/LVFace) in its smallest size, makes 512 numbers of it. It
+has learned to give nearly the same numbers for two pictures of one person, and quite different ones for two people. Multiply the
+numbers from the camera with the ones from a saved photo, add it all up, and you have a score. 1 is the very same picture. Of all
+the photos you saved, the best score counts. The two pictures above score high because an image model made both. Real people at
+our door get less.
 
 Two pictures of 0.22 or more, and you see the name. Three of 0.32 or more, and the door opens, once per ring, if you have
-switched that on for them. One picture takes about 20 milliseconds on a MacBook with an M1.
+switched that on for them.
 
 We tested it on a public collection of photos, made as small as a face is on the door camera, with five saved photos per
 person. Strangers tried 908,184 times. 8 of them reached 0.32, and 4 of those look like the same face filed under two names. The right person
@@ -123,31 +140,33 @@ The films of everyone who rang are deleted after 30 days. Check what your buildi
 
 ## How your house is painted
 
-The house on the page is your own, painted from one photo of its entrance. It looks the way it does outside right now. This is
-the building we made it for:
+The house on the page is your own, painted from one photo of its entrance. It looks the way it does outside right now. All the
+pictures here are of the building we made it for:
 
 <img src="docs/pictures/weather.webp" alt="The same entrance fifteen times: spring, summer, autumn, winter and snow, in sun, on grey days, in rain and at night">
 
-An image model paints them all once, when you set it up. After that they are just pictures in a folder, and the page shows the
-one that fits the season, the time of day and the [weather](https://open-meteo.com) where you live.
+**You need a coding agent for this**, and an image model it can use. The simplest is
+[Codex](https://github.com/openai/codex) with a ChatGPT plan, because it has both. With another agent, like Claude Code, you also
+need Codex installed and signed in: the agent does the work and asks Codex for each painting. Open this folder in it, and give it:
 
-You start with a photo and a few lines about what is in it, so that nothing is forgotten: "the four tall windows, the iron
-balcony, the green door with its brass handle". The model gets both, and an example of how it should be painted. It makes
-three tries at a sunny summer day, and you pick the best one.
+- one photo of the entrance, taken from across the street
+- where you stood, how wide and high the door is, and how many seconds it takes to open and close
+- a few photos from the street door to yours, if guests should see the way up
 
-That is the only one painted from the photo. Each of the others is an earlier painting with one thing changed. First the same
-house on a grey winter day. Then that one in the evening. Then that one without the door leaf, so there is something to see
-when the door opens.
+Then say "Paint my home". It writes down everything in the photo, so that nothing is forgotten: "every window, the balconies, the
+entrance and its handle". The image model gets the photo, those words and an example of how it should be painted,
+and makes three tries at a sunny summer day. You pick the best one, and that is all it needs you for.
 
 <img src="docs/pictures/steps.webp" alt="The entrance on a sunny summer day, on a grey winter day, in the evening, and with the door leaf taken away">
 
-Image models like to move things a little, and then the house would jump when the weather changes. So every new painting is
-laid over the one it was made from. If the entrance has moved more than 4 pixels, it is painted again. The other
-20 take about ten minutes together.
+The sunny one is the only one painted from the photo. Each of the others is an earlier painting with one thing changed. The agent
+has them all made, 20 in about ten minutes, throws away those where the house has moved, and looks at the rest. After that they
+are just pictures in a folder, and the page shows the one that fits the season, the time of day and the
+[weather](https://open-meteo.com) where you live. No image model runs when you use the app.
 
-The model only makes still pictures. The page makes the door move. You write down where the corners of the door, its glass and
-its handle are, and it cuts the door out there, turns it at the hinge the way you would see it from where the photo was taken,
-and shows the painting without the leaf behind it.
+The model only makes still pictures. The page makes the door move. The agent measures where the corners of the door, its glass and its
+handle are, and the page cuts the door out there, turns it at the hinge the way you would see it from where the photo was taken, and
+shows the painting without the leaf behind it.
 
 <img src="docs/pictures/swing.webp" alt="The measured door, the same door half open, and wide open with the hall behind it">
 
@@ -157,11 +176,16 @@ They see a street made of characters, and no address.
 <p align="center">
 <img src="docs/pictures/snow.webp" width="32%" alt="Snow falling in front of and behind the tree">
 <img src="docs/pictures/rain.webp" width="32%" alt="Rain on the wet pavement">
-<img src="docs/pictures/no-key.webp" width="32%" alt="The street made of characters, with someone walking by">
+<img src="docs/pictures/no-key.webp" width="32%" alt="The street made of characters, in the dark">
 </p>
 
-The painter is [Codex](https://github.com/openai/codex) with your ChatGPT plan. Another image model works too: it can print
-what to ask, and you save what comes back. [Your home](docs/home.md) goes through it step by step.
+How does the page know what is behind the tree? Another small model guessed how near everything in the painting is, and we cut the
+tree out of that:
+
+<img src="docs/pictures/depth.webp" alt="The painting, a picture of how near everything in it is, and only the tree cut out of that">
+
+That, and how the snow gets its distance, how the door finds its perspective and how the way up was built, is in
+[How the paintings work](docs/paintings.md). To make your own by hand, go through [your home](docs/home.md) step by step.
 
 ## Not Aptus?
 

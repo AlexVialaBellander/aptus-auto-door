@@ -54,12 +54,15 @@ function useScene(): Scene | null {
 
 const GUIDES = 120 // seconds the way up stays after the door has opened: about what the lift and the walk take
 
-/** The door camera, with the last thing it saw while it goes away. */
+/** All the door camera sees, in front of the entry. The last picture stays while it goes away. */
 function Feed({ picture }: { picture: string | null }) {
   const last = useLast(picture)
   return (
-    <div data-on={picture !== null || undefined} className="iris absolute inset-0 bg-background">
-      {last && <img src={last} alt="Door camera" className="size-full object-cover" />}
+    <div
+      data-on={picture !== null || undefined}
+      className="iris absolute inset-x-6 top-[calc(max(1.5rem,env(safe-area-inset-top))+4rem)] bottom-3 grid grid-rows-1 place-items-center"
+    >
+      {last && <img src={last} alt="Door camera" className="max-h-full max-w-full rounded-2xl" />}
     </div>
   )
 }
@@ -115,7 +118,7 @@ export function DoorScreen({ me, call }: { me: Me; call: CallNow }) {
   const [title, line] = call.calling
     ? [
         call.names.length ? new Intl.ListFormat("en-GB").format(call.names) : "Someone",
-        call.letIn ? "Let in" : call.photo ? "At the door now" : "At the door, no picture yet",
+        call.letIn ? "Let in" : call.photo ? "Live from the door" : "At the door, no picture yet",
       ]
     : way
       ? ["Way up", way.floor]
@@ -123,7 +126,7 @@ export function DoorScreen({ me, call }: { me: Me; call: CallNow }) {
   return (
     <main className="flex h-full flex-col">
       <div className="relative min-h-0 flex-1 overflow-hidden">
-        <div className={cn("size-full transition-opacity duration-1000", call.calling && "opacity-40")}>
+        <div className={cn("size-full transition-opacity duration-1000", call.calling && "opacity-30")}>
           {!painted && <CodeEntry />}
           {scene && <Entry scene={scene} swing={swing} onShown={() => setPainted(true)} />}
         </div>
@@ -142,7 +145,8 @@ export function DoorScreen({ me, call }: { me: Me; call: CallNow }) {
           <h1 className="text-lg/6 font-semibold">
             <Melting left>{title}</Melting>
           </h1>
-          <p className="h-6 text-sm/6 text-foreground/75">
+          <p className="flex h-6 items-center gap-2 text-sm/6 text-foreground/75">
+            {call.calling && call.photo && <i className="size-2 animate-pulse rounded-full bg-destructive" />}
             <Melting left>{line}</Melting>
           </p>
         </header>

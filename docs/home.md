@@ -37,6 +37,8 @@ set -a; . ./.env; set +a; uv run python -m door doors
 
 ## 2. The photo
 
+Curious how one photo becomes twenty paintings and a door that swings? That is in [how the paintings work](paintings.md).
+
 Take one photo of the entrance, on an overcast day. Stand across the street, roughly in front of it, and hold the phone
 upright and level, so the walls are upright in the picture. The whole door has to be in it, down to the ground, with
 some wall and pavement around. Nobody and nothing in front of the door. Then note three things for step 4: how far from
