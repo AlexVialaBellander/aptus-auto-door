@@ -23,7 +23,7 @@ from .app import Door, create_app
 from .aptus import Portal
 from .building import Building, PortalError
 from .calls import Calls
-from .faces import Faces
+from .faces import DATA, Faces
 from .home import Home, load
 from .keys import Keys
 from .pretend import FakePortal, portal_of
@@ -31,7 +31,7 @@ from .push import Push
 from .scene import SCENES, Scene
 
 ROOT = Path(__file__).parent.parent
-PORT = 8460
+PORT = int(os.environ.get("PORT", "8460"))
 
 
 def link(home: Home, secret: str) -> str:
@@ -106,12 +106,11 @@ def pretend(home: Home, painting: str | None) -> None:
 
 def main() -> None:
     home = load(ROOT / "home")
-    data = ROOT / "data"
-    data.mkdir(mode=0o700, exist_ok=True)
+    DATA.mkdir(mode=0o700, exist_ok=True)
     match sys.argv[1:]:
         case []:
             building = aptus(home)  # not Aptus? Yours goes here, see door/building.py
-            serve(create_app(make(home, building, data)))
+            serve(create_app(make(home, building, DATA)))
         case ["doors"]:
             try:
                 for number, name in asyncio.run(aptus(home).doors()).items():
@@ -119,7 +118,7 @@ def main() -> None:
             except PortalError as error:
                 sys.exit(f"{error}")
         case ["lend", name]:
-            print(link(home, Keys(data / "keys.sqlite").lend(name, ends=None, home=True).secret))
+            print(link(home, Keys(DATA / "keys.sqlite").lend(name, ends=None, home=True).secret))
         case ["pretend", *painting] if len(painting) < 2:
             pretend(home, painting[0] if painting else None)
         case _:

@@ -1,5 +1,6 @@
 """Whose face is this, and may it open the door? Runs on this machine."""
 
+import os
 import re
 import threading
 import time
@@ -16,9 +17,10 @@ import numpy as np
 from cv2.typing import MatLike
 
 ROOT = Path(__file__).parent.parent
+DATA = Path(os.environ.get("DOOR_DATA", ROOT / "data"))  # keys, faces and calls. The one folder to keep
 DETECT = ROOT / "models" / "detect.onnx"
 # LVFace-T. Its makers only allow non-commercial research, so it isn't in this repo.
-RECOGNISE = ROOT / "data" / "recognise.onnx"
+RECOGNISE = DATA / "recognise.onnx"
 MAKERS = "https://huggingface.co/bytedance-research/LVFace/resolve/b12702ab1f5c721748e054a66dc90e1edd1f0724"
 FILE = f"{MAKERS}/LVFace-T_Glint360K/LVFace-T_Glint360K.onnx"
 SHA256 = "bf8da0e1e93c432d9a1d874a9ba0990f5859f970e8864b3990f2f33d11f9cdb3"
