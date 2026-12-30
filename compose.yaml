@@ -1,6 +1,7 @@
 services:
   door:
-    build: .
+    image: ghcr.io/alexvialabellander/door # ready-made, for ARM and Intel
+    build: . # only with --build, when you have changed the code
     restart: unless-stopped # also after the machine has been off
     env_file: [{ path: .env, required: false }] # the portal login
     ports: ["127.0.0.1:8460:8460"] # only this machine. docs/hosting.md gives it an address phones can reach

@@ -6,10 +6,9 @@ COPY web ./
 RUN npm run build
 
 FROM python:3.14-slim
-COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /usr/local/bin/uv
 WORKDIR /door
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-cache
+RUN --mount=from=ghcr.io/astral-sh/uv:0.9,source=/uv,target=/usr/local/bin/uv uv sync --frozen --no-dev --no-cache
 COPY models ./models
 COPY door ./door
 COPY --from=web /web/dist ./web/dist

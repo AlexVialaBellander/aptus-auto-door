@@ -1,0 +1,43 @@
+# The ready-made Docker image, for a Raspberry Pi (arm64) and for Intel and AMD (amd64).
+name: Image
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [door/**, models/**, web/**, "!web/site/**", Dockerfile, pyproject.toml, uv.lock, .github/workflows/image.yml]
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: image
+  cancel-in-progress: true
+env:
+  IMAGE: ghcr.io/alexvialabellander/door
+jobs:
+  publish:
+    if: github.repository == 'AlexVialaBellander/door'
+    strategy:
+      matrix:
+        include:
+          - { on: ubuntu-24.04, tag: amd64 }
+          - { on: ubuntu-24.04-arm, tag: arm64 }
+    runs-on: ${{ matrix.on }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t $IMAGE:${{ matrix.tag }} .
+      - name: Someone rings, and it knows who
+        run: |
+          docker run -d --name door --memory 384m --memory-swap 384m -p 8460:8460 -v ./example:/door/home:ro $IMAGE:${{ matrix.tag }} pretend
+          curl --retry 60 --retry-delay 1 --retry-all-errors -sf localhost:8460/ring
+          sleep 10
+          docker logs door 2>&1 | grep "it looks like Maja"
+          key=$(docker logs door 2>/dev/null | sed -n "s/^Your key.*#//p")
+          curl -sf -H "x-door-key: $key" localhost:8460/about # with how long a face takes here
+      - run: echo "${{ github.token }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - run: docker push $IMAGE:${{ matrix.tag }}
+  both:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ github.token }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - run: docker buildx imagetools create -t $IMAGE $IMAGE:amd64 $IMAGE:arm64
