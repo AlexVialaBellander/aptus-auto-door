@@ -1,0 +1,12 @@
+services:
+  door:
+    build: .
+    restart: unless-stopped # also after the machine has been off
+    env_file: [{ path: .env, required: false }] # the portal login
+    ports: ["127.0.0.1:8460:8460"] # only this machine. docs/hosting.md gives it an address phones can reach
+    volumes:
+      - { type: bind, source: ./home, target: /door/home, read_only: true, bind: { create_host_path: false } }
+      - data:/door/data # keys, faces and calls. They stay when you build a new version
+
+volumes:
+  data:

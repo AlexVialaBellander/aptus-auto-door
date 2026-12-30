@@ -1,0 +1,9 @@
+*
+!door
+!models
+!web
+!pyproject.toml
+!uv.lock
+web/node_modules
+web/dist
+**/__pycache__

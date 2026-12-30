@@ -1,0 +1,10 @@
+data/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.shortcut
+.DS_Store
+/home/
+.env
+example/check.png

@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: ui-monospace, "SF Mono", Menlo, "Roboto Mono", "Cascadia Mono", monospace;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-open: var(--open);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --card: #0a0a0a;
+  --card-foreground: #fafafa;
+  --popover: #0a0a0a;
+  --popover-foreground: #fafafa;
+  --primary: #568cff;
+  --primary-foreground: #0a0a0a;
+  --secondary: #1c1c1c;
+  --secondary-foreground: #fafafa;
+  --muted: #1c1c1c;
+  --muted-foreground: #8f8f8f;
+  --accent: #1c1c1c;
+  --accent-foreground: #fafafa;
+  --destructive: #ff7a6b;
+  --border: #2b2b2b;
+  --input: #2b2b2b;
+  --ring: #568cff;
+  --open: #568cff; /* the one colour: what you can drag, and what is happening now */
+  --radius: 0.875rem;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  body,
+  button,
+  input {
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* A photo seen through the same dots as everything else. */
+.dotted {
+  filter: grayscale(1) contrast(1.15);
+  mask-image: radial-gradient(circle at center, #000 45%, rgb(0 0 0 / 0.25) 62%);
+  mask-size: 4px 4px;
+}
+
+/* What covers the painting opens in a ring of dots from the door, and closes the same way. */
+@property --seen {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.iris {
+  --edge: calc(var(--seen) * 135%);
+  visibility: hidden;
+  transition:
+    --seen 1.2s cubic-bezier(0.5, 0, 0.3, 1),
+    visibility 0s 1.2s;
+  mask-image:
+    radial-gradient(circle at 73% 75%, #000 calc(var(--edge) - 35%), transparent calc(var(--edge) - 12%)),
+    radial-gradient(circle at center, #000 30%, transparent 45%),
+    radial-gradient(circle at 73% 75%, #000 calc(var(--edge) - 20%), transparent var(--edge));
+  mask-size:
+    auto,
+    8px 8px,
+    auto;
+  mask-composite: add, intersect;
+}
+.iris[data-on] {
+  --seen: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}

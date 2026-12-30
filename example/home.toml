@@ -1,0 +1,71 @@
+# A home that doesn't exist, with everything one can say about a home. Start yours with `cp -r example home`.
+# docs/home.md explains each part and how to measure it.
+
+address = "Cherry Street 5"  # only ever shown to someone with a key
+# link = "https://door.example.ts.net"  # where phones reach the door: docs/hosting.md
+
+[portal]
+url = "https://example.aptustotal.se/AptusPortal"  # the page you log in to today, without what comes after AptusPortal
+door = 6  # `python -m door doors` lists the ones your login may open
+
+[town]  # for the weather, so the middle of town is close enough
+latitude = 57.71
+longitude = 11.97
+
+# What is where in the paintings of the entrance, in pixels from the left and from the top.
+[street]
+looks = """the red plaster walls, the pale limestone base, the four tall windows, the iron balcony, the entrance with \
+its stone surround, green door leaf, brass handle, brass hinges, the window above it and the stone step, the black wall \
+lamp, the intercom, the iron ring around the tree, the flagstones, the kerb and the cobbles"""
+hall = "A pale terrazzo floor, warm plaster walls with a dark green lower half, and the foot of a stone stair."
+entrance = [440, 680, 840, 1300]
+door = [[704, 1248], [703, 825], [502, 828], [501, 1245.5]]
+size = [1, 2.1]
+eye = [-0.75, 1.6, 8]
+seconds = [5, 5, 5]
+glass = [
+  [[537, 855], [666, 853.5], [666, 1174], [537, 1175]],
+  [[509, 742.5], [692, 739], [692, 805.5], [509, 808]],  # above the door
+]
+handle = [[521, 985], [513, 987], [513, 1092], [521, 1092]]
+light = [766, 992, 770, 996]
+windows = [[50, 260, 150, 525], [540, 220, 680, 550], [838, 198, 965, 490]]
+ledges = [
+  [18, 540, 158, 533], [250, 528, 398, 521], [806, 499, 980, 490],  # window sills
+  [458, 434, 712, 427], [441, 578, 746, 568],  # the balcony
+  [435, 1258, 745, 1258],  # the step
+]
+
+[street.tree]
+looks = "The slim cherry tree on the left"
+foot = [150, 1312]
+top = 490
+ledges = [[112, 1264, 245, 1270], [65, 1281, 208, 1286]]  # the iron ring
+
+# The way from the street door to yours, over paintings/way.webp. Leave all of this out if you don't need it.
+[way]
+looks = """at the bottom left, the green street door with a tall glass pane, standing open. Behind it a long hall with a \
+pale terrazzo floor and warm plaster walls whose lower half is dark green, with a row of brass letterboxes on the back \
+wall. At its far end one straight flight of pale stone stairs with a black iron rail goes up to the landing one floor \
+up. The landing has the same terrazzo floor and warm walls, and two panelled doors on its back wall: the first is dark \
+red, the second, at the end, is blue with a small brass bell beside it."""
+floor = "First floor"
+door = [[817, 281], [817, 104], [892, 118], [892, 292]]
+
+[[way.steps]]
+what = "Through the hall"
+how = "Past the letterboxes"
+path = [[132, 929], [239, 829], [440, 652]]
+seconds = 2.6
+
+[[way.steps]]
+what = "Up the stairs"
+how = "One floor"
+path = [[440, 652], [597, 320]]
+seconds = 3
+
+[[way.steps]]
+what = "The blue door"
+how = "At the end, with the bell"
+path = [[597, 320], [628, 288], [835, 316], [857, 298]]
+seconds = 2.4

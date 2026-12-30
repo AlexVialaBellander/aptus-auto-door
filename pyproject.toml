@@ -1,0 +1,33 @@
+[project]
+name = "door"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "starlette",
+    "uvicorn",
+    "httpx",
+    "opencv-python-headless",
+    "numpy",
+    "http-ece",
+    "py-vapid",
+    "pydantic>=2.14.4",
+    "imageio-ffmpeg>=0.8.2",
+]
+
+[dependency-groups]
+dev = ["pytest", "pyright", "ruff"]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
+reportMissingTypeStubs = false
+reportUnknownMemberType = false
+
+[tool.ruff]
+line-length = 110
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RET", "ASYNC", "S", "C90"]
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "S107", "E501"]
+"tools/*" = ["S603", "E501"]

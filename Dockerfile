@@ -1,0 +1,19 @@
+FROM node:24-slim AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web ./
+RUN npm run build
+
+FROM python:3.14-slim
+COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /usr/local/bin/uv
+WORKDIR /door
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-cache
+COPY models ./models
+COPY door ./door
+COPY --from=web /web/dist ./web/dist
+RUN useradd --uid 1000 door && install -d -o door -m 700 data
+USER door
+ENV DOOR_HOST=0.0.0.0 PYTHONUNBUFFERED=1
+ENTRYPOINT [".venv/bin/python", "-m", "door"]
