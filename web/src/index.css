@@ -81,6 +81,9 @@
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
+  body * {
+    scrollbar-width: none; /* a list that goes on is cut off at the bottom, which says enough */
+  }
   body,
   button,
   input {

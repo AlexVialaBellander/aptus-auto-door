@@ -4,9 +4,9 @@ docs/home.md says how to measure what it asks for."""
 import sys
 import tomllib
 from pathlib import Path
-from typing import Self
+from typing import Annotated, Self
 
-from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, ValidationError, model_validator
 
 type Spot = tuple[float, float]  # pixels in a picture, from its left and its top
 type Box = tuple[float, float, float, float]  # left, top, right, bottom
@@ -98,7 +98,9 @@ class Way(Part):
 class Home(Part):
     folder: Path
     address: str  # only ever sent to someone with a key
-    link: str | None = None  # where phones reach the door
+    link: Annotated[str, AfterValidator(lambda link: link.rstrip("/"))] | None = (
+        None  # where phones reach the door
+    )
     portal: PortalLogin
     town: Town
     street: Street

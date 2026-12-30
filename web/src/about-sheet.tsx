@@ -8,10 +8,10 @@ const MADE_WITH = [
   ["Faces", "YuNet, LVFace-T"],
   ["Door", "Aptus"],
   ["Service", "Python, SQLite"],
-  ["Page", "React, Base UI"],
+  ["Page", "React, Base UI", "assets/licences.txt"],
   ["Paintings", "OpenAI"],
-  ["Weather", "Open-Meteo"],
-  ["Sounds", "uisfx"],
+  ["Weather", "Open-Meteo", "https://open-meteo.com"],
+  ["Sounds", "uisfx", "https://uisfx.com"],
 ] as const
 
 /** How the door is doing, and what it is made of. */
@@ -37,10 +37,23 @@ export function AboutSheet({ open, onClose }: { open: boolean; onClose: () => vo
       </dl>
       <dl className="grid gap-2 border-t pt-6 text-sm/6">
         {[...MADE_WITH, ["Runs on", about?.machine ?? ""], ["Up since", about ? when(about.since) : ""]].map(
-          ([what, by]) => (
+          ([what, by, link]) => (
             <div key={what} className="flex justify-between gap-8">
               <dt className="text-muted-foreground">{what}</dt>
-              <dd>{by}</dd>
+              <dd>
+                {link ? (
+                  <a
+                    href={link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline decoration-muted-foreground decoration-dotted underline-offset-4"
+                  >
+                    {by}
+                  </a>
+                ) : (
+                  by
+                )}
+              </dd>
             </div>
           )
         )}

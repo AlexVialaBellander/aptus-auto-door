@@ -5,15 +5,23 @@ import threading
 import time
 from collections import deque
 from dataclasses import dataclass
+from hashlib import sha256
 from pathlib import Path
 from statistics import median
 from typing import Any, cast
 
 import cv2
+import httpx
 import numpy as np
 from cv2.typing import MatLike
 
-MODELS = Path(__file__).parent.parent / "models"
+ROOT = Path(__file__).parent.parent
+DETECT = ROOT / "models" / "detect.onnx"
+# LVFace-T. Its makers only allow non-commercial research, so it isn't in this repo.
+RECOGNISE = ROOT / "data" / "recognise.onnx"
+MAKERS = "https://huggingface.co/bytedance-research/LVFace/resolve/b12702ab1f5c721748e054a66dc90e1edd1f0724"
+FILE = f"{MAKERS}/LVFace-T_Glint360K/LVFace-T_Glint360K.onnx"
+SHA256 = "bf8da0e1e93c432d9a1d874a9ba0990f5859f970e8864b3990f2f33d11f9cdb3"
 # How alike two faces are, from tests/measure_faces.py. Another recogniser needs other limits.
 SAME_PERSON = 0.22  # to say a name. 1 stranger in 800 gets this far
 CERTAIN = 0.32  # to open the door. 1 stranger in 110,000
@@ -38,14 +46,28 @@ class NoFace(Exception):
     """There is no face in the picture."""
 
 
+def recogniser() -> Path:
+    """The model that tells faces apart. The first start gets it from its makers, 77 MB."""
+    if not RECOGNISE.exists():
+        print("Getting the face model from its makers, this once: 77 MB", flush=True)
+        model = httpx.get(FILE, follow_redirects=True, timeout=60).raise_for_status().content
+        if sha256(model).hexdigest() != SHA256:
+            raise ValueError(f"{FILE} isn't the file it was")
+        RECOGNISE.parent.mkdir(mode=0o700, exist_ok=True)
+        half = RECOGNISE.with_suffix(".part")
+        half.write_bytes(model)
+        half.replace(RECOGNISE)
+    return RECOGNISE
+
+
 class Faces:
     """One folder per person, with their photos in it."""
 
     def __init__(self, folder: Path) -> None:
         self._folder = folder
         self._folder.mkdir(parents=True, exist_ok=True)
-        self._detect = cv2.FaceDetectorYN.create(str(MODELS / "detect.onnx"), "", (320, 320), 0.7)
-        self._recognise = cv2.dnn.readNetFromONNX(str(MODELS / "recognise.onnx"))
+        self._detect = cv2.FaceDetectorYN.create(str(DETECT), "", (320, 320), 0.7)
+        self._recognise = cv2.dnn.readNetFromONNX(str(recogniser()))
         self._one_at_a_time = threading.Lock()
         self._known: dict[str, list[Print]] = {}
         self._took: deque[float] = deque(maxlen=100)  # seconds for each of the last pictures with a face
@@ -69,10 +91,15 @@ class Faces:
         prints = self._prints(photo)
         if not prints:
             raise NoFace
+        # Maja and maja are the same person: the page shows capitals, and a Mac keeps them in one folder.
+        name = next((known for known in self._known if known.casefold() == name.casefold()), name)
         person = self._folder / name
         person.mkdir(exist_ok=True)
         (person / f"{len(list(person.glob('*.jpg')))}.jpg").write_bytes(photo)
-        self._known.setdefault(name, []).append(prints[0])
+        self._known = {
+            **self._known,
+            name: [*self._known.get(name, []), prints[0]],
+        }  # who() may be reading it
 
     def forget(self, name: str) -> None:
         if name not in self._known:
@@ -80,7 +107,7 @@ class Faces:
         for file in (self._folder / name).iterdir():
             file.unlink()
         (self._folder / name).rmdir()
-        del self._known[name]
+        self._known = {known: prints for known, prints in self._known.items() if known != name}
 
     def opens(self, name: str) -> bool:
         return name in self._known and (self._folder / name / OPENS).exists()

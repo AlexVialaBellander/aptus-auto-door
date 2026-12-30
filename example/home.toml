@@ -9,8 +9,8 @@ url = "https://example.aptustotal.se/AptusPortal"  # the page you log in to toda
 door = 6  # `python -m door doors` lists the ones your login may open
 
 [town]  # for the weather, so the middle of town is close enough
-latitude = 57.71
-longitude = 11.97
+latitude = 59.33
+longitude = 18.07
 
 # What is where in the paintings of the entrance, in pixels from the left and from the top.
 [street]

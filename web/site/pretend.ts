@@ -87,7 +87,6 @@ export class PretendDoor {
 
   /** Somebody presses the bell. `you` is whoever sits at this computer, if they say yes to the camera. */
   async ring(caller: Caller): Promise<void> {
-    this.ringing?.hangUp()
     const film = document.createElement("video")
     ;[film.muted, film.playsInline, film.loop] = [true, true, true]
     const stream =
@@ -95,6 +94,7 @@ export class PretendDoor {
     if (stream) film.srcObject = stream
     else film.src = `people/${caller}.mp4`
     await film.play()
+    this.ringing?.hangUp()
 
     const since = seconds()
     const picture = await photo(film)

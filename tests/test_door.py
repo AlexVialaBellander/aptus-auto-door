@@ -16,6 +16,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from starlette.testclient import TestClient
 
+from door import faces
 from door.app import Door, create_app
 from door.calls import KEPT, Calls
 from door.faces import Faces, Seen
@@ -267,6 +268,24 @@ def test_a_key_that_ends_cannot_lend_a_longer_one(house: House, anna: Phone):
         assert sitter("POST", "/keys", json=body).status_code == status
 
 
+def test_a_key_that_ends_cannot_touch_what_lasts_longer(house: House, anna: Phone):
+    soon = int(time.time()) + 3600
+    sitter = house.phone(lend(anna, "Sitter", ends=soon, home=True))
+    lend(anna, "Guest", ends=soon - 60)
+    ids = {key["name"]: key["id"] for key in anna("GET", "/keys").json()}
+    assert {key["name"] for key in sitter("GET", "/keys").json()} == {"Sitter", "Guest"}
+    assert sitter("DELETE", f"/keys/{ids['Anna']}").status_code == 403
+    assert sitter("PATCH", f"/keys/{ids['Anna']}", json={"way": True}).status_code == 403
+    assert sitter("DELETE", f"/keys/{ids['Guest']}").status_code == 204
+    for method, body in (
+        ("POST", {"content": b"photo"}),
+        ("PATCH", {"json": {"opens": True}}),
+        ("DELETE", {}),
+    ):
+        assert sitter(method, "/faces/Anna", **body).status_code == 403  # a face could open the door for good
+    assert anna("GET", "/me").status_code == 200
+
+
 def test_bad_keys_are_refused(anna: Phone):
     now = int(time.time())
     good = {"name": "x", "ends": None, "home": False, "way": False}
@@ -288,7 +307,7 @@ def test_only_a_key_that_shows_the_way_up_gets_it(house: House, anna: Phone):
     assert friend("GET", "/paintings/way").status_code == 200
     for other in (courier, anna):
         assert other("GET", "/me").json()["way_up"] is None
-        assert other("GET", "/paintings/way").status_code == 404
+        assert [other("GET", f"/paintings/{way}").status_code for way in ("way", "Way", "WAY")] == [404] * 3
     assert house.phone("nonsense")("GET", "/paintings/way").status_code == 401
 
     ids = {key["name"]: key["id"] for key in anna("GET", "/keys").json()}
@@ -349,6 +368,18 @@ def test_says_who_is_calling(house: House, anna: Phone):
     house.portal.photo, house.portal.calling = AGASSI.read_bytes(), True
     assert house.wait(lambda: anna("GET", "/call").json().get("picture") is True)
     assert anna("GET", "/call").json()["names"] == []
+
+
+def test_it_keeps_listening_whatever_goes_wrong(house: House, anna: Phone, monkeypatch: pytest.MonkeyPatch):
+    def full(*_: object) -> None:
+        raise OSError("the disk is full")
+
+    with monkeypatch.context() as broken:
+        broken.setattr(house.door.calls, "started", full)
+        house.portal.calling = True
+        time.sleep(0.2)
+        assert anna("GET", "/call").json() == {"calling": False}
+    assert house.wait(lambda: anna("GET", "/call").json()["calling"])
 
 
 def test_a_call_survives_a_broken_camera_and_odd_answers(house: House, anna: Phone):
@@ -525,9 +556,18 @@ def test_old_calls_go_and_a_call_cut_short_still_counts(tmp_path: Path):
     assert sorted(file.stem for file in tmp_path.glob("*.jpg")) == [str(now - 600), str(now - 60)]
 
 
+def test_a_face_model_that_was_changed_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    answer = httpx.Response(200, content=b"another model", request=httpx.Request("GET", faces.FILE))
+    monkeypatch.setattr(httpx, "get", lambda *_, **__: answer)
+    monkeypatch.setattr(faces, "RECOGNISE", tmp_path / "data" / "recognise.onnx")
+    with pytest.raises(ValueError, match="isn't the file it was"):
+        faces.recogniser()
+    assert not (tmp_path / "data").exists()
+
+
 @needs_photos
 def test_faces_are_kept_and_forgotten(house: House, anna: Phone, tmp_path: Path):
-    assert anna("POST", "/faces/Icon", content=NO_PICTURE.read_bytes()).status_code == 422
+    assert anna("POST", "/faces/Icon", content=NO_PICTURE).status_code == 422
     assert anna("POST", "/faces/Junk", content=b"not a photo").status_code == 422
     assert anna("POST", "/faces/..%2Fout", content=BLAIR[0].read_bytes()).status_code in (404, 422)
     assert anna("POST", "/faces/..", content=BLAIR[0].read_bytes()).status_code in (404, 405, 422)

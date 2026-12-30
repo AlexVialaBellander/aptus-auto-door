@@ -40,14 +40,14 @@ are from only one.
 
 At first every painting had one, and near things slid a little more than far ones, as if you moved your head. It looked bad, so we threw
 it out with all 19 maps. What is left is the tree, cut out of one of them. Up on the wall that is easy: all that is lighter than a certain
-grey is tree. Further down the pavement gets as light as the wooden frame, so there each row is compared with the ground next to it.
+grey is tree. Further down the pavement gets as light as the wooden frame, so there each row is compared with the ground next to it. The black box at the bottom was too dark for both, and its corners are drawn in by hand.
 
 The tool you get does it more simply, without a depth map. It has the evening painted once more without the tree, and what
 differs between the two is the tree.
 
 ## Snow with a distance
 
-<img src="pictures/flakes.webp" alt="Snow coloured by distance over the painting: blue in front of the tree, white behind it. Next to it the same from the side, from you at 0 to the wall at 1, with the tree at 0.83">
+<img src="pictures/flakes.webp" alt="Snow coloured by distance over the painting: blue in front of the tree, white behind it. Next to it the same from the side, from you at 0 to the wall at 1, with the tree at 0.62">
 
 Each of the 3,200 flakes gets a distance, from 0.15 right in front of you to 1 at the wall. All the rest follows from it. A flake twice as
 near is twice as big and falls twice as fast. It lands where the ground is at that distance:
@@ -56,11 +56,13 @@ near is twice as big and falls twice as fast. It lands where the ground is at th
 y = horizon + (foot of the wall - horizon) / distance
 ```
 
-In our painting the horizon is at 1020 pixels from the top and the foot of the wall at 1289. The tree stands at 0.83. Flakes further away than
-that are hidden where the tree is. 7 in 100 land on a balcony rail, a window sill or the frame around the tree instead of the
-ground. Close to the wall they turn yellow in the light of the lamp.
+In our painting the horizon is at 1020 pixels from the top and the foot of the wall at 1289. The same line the other way around
+tells how far away the tree and the box around it stand: in each column of the picture, where they meet the ground. The trunk is at
+0.62. Whatever lands behind them is hidden by them, so nothing sticks to their upright sides. 7 in 100 land on a balcony rail, a
+window sill or the frame around the tree instead of the ground. Close to the wall they turn yellow in the light of the lamp.
 
-Rain is the same with 1,800 drops, longer and faster, and a small ring where each one lands. It is all in
+Rain is the same with 1,800 drops, longer and faster. One in three leaves a ring on the wet ground. A ring lies flat, so it looks
+as flat as our eye is low: 2 metres up and 29 away, so next to the tree it is 9 times as wide as high. It is all in
 [web/src/weather.ts](../web/src/weather.ts), and runs on the graphics chip of the phone.
 
 ## The door, in three dimensions

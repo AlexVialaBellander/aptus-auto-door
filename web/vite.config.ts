@@ -7,7 +7,8 @@ import { defineConfig } from "vite"
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   // The page only loads files from itself, so nothing is packed into data: links.
-  build: { assetsInlineLimit: 0 },
+  // The packages it is built from want their licences to come along.
+  build: { assetsInlineLimit: 0, license: { fileName: "assets/licences.txt" } },
   resolve: {
     alias: {
       "@": resolve(import.meta.dirname, "./src"),

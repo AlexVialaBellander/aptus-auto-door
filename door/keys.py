@@ -45,6 +45,9 @@ class Key:
     def ended(self) -> bool:
         return self.ends is not None and self.ends <= time.time()
 
+    def outlasts(self, other: "Key") -> bool:
+        return other.ends is not None and (self.ends is None or self.ends > other.ends)
+
 
 class Keys:
     def __init__(self, file: Path) -> None:

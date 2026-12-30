@@ -1,7 +1,6 @@
 """The building's Aptus portal: open the street door, ask if someone is calling, get a camera picture."""
 
 import asyncio
-import hashlib
 import html
 import re
 from typing import cast
@@ -10,8 +9,7 @@ import httpx
 
 from .building import DoorStayedShut, LoginRefused, NoAnswer, PortalError
 
-# The portal answers with this grey "no picture" icon whenever nobody is calling.
-NO_PICTURE = "f1297951"
+JPEG = b"\xff\xd8"  # what the camera sends. When nobody is calling, the portal sends a grey icon, a PNG
 HEADERS = {"Accept-Language": "sv-SE,sv;q=0.9", "User-Agent": "Mozilla/5.0 (Macintosh) AppleWebKit/537.36"}
 
 
@@ -72,7 +70,7 @@ class Portal:
 
     async def picture(self) -> bytes | None:
         data = (await self._get(f"/Lock/WebCameraImageGrabber?doorId={self._door}")).content
-        return None if hashlib.md5(data, usedforsecurity=False).hexdigest().startswith(NO_PICTURE) else data
+        return data if data.startswith(JPEG) else None
 
     async def _get(self, path: str) -> httpx.Response:
         """One request. Only if the portal says we are logged out: log in, and ask once more."""

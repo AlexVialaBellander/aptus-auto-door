@@ -3,7 +3,6 @@ The tests use it, and so does `python -m door pretend`."""
 
 import asyncio
 from dataclasses import dataclass
-from pathlib import Path
 from urllib.parse import parse_qsl
 
 import httpx
@@ -14,7 +13,7 @@ from starlette.routing import Route
 
 from .aptus import Portal
 
-NO_PICTURE = Path(__file__).parent / "no_picture.png"
+NO_PICTURE = b"\x89PNG\r\n\x1a\n"  # how the icon starts that the portal sends when nobody is calling
 LOGIN = """<form><input name="__RequestVerificationToken" type="hidden" value="tok" />
 <input id="PasswordSalt" name="PasswordSalt" type="hidden" value="77" /><input name="UserName" /></form>"""
 SALT = 77
@@ -74,7 +73,7 @@ class FakePortal:
                 return JSONResponse({"status": "OK", "Payload": "true" if self.calling else "false"})
             case "WebCameraImageGrabber":
                 live = self.calling and self.photo
-                return Response(self.photo if live else NO_PICTURE.read_bytes(), media_type="image/jpg")
+                return Response(self.photo if live else NO_PICTURE, media_type="image/jpg")
             case _:
                 return Response(status_code=404)
 

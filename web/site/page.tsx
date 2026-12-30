@@ -132,14 +132,16 @@ function Behind({ className, children }: { className: string; children: ReactNod
 
 function Out({ to, logo = false, children }: { to: string; logo?: boolean; children: string }) {
   return (
-    <a href={to} className={cn("text-foreground hover:text-open", logo && "inline-flex items-center gap-2.5")}>
+    <a href={to} className={cn("group text-foreground", logo && "inline-flex items-center gap-2.5")}>
       {logo && <GitHubLogo />}
-      <span className="underline decoration-open decoration-2 underline-offset-4">{children}</span>
+      <span className="underline decoration-open decoration-2 underline-offset-4 group-hover:text-open">
+        {children}
+      </span>
     </a>
   )
 }
 
-/** Their own logo, as they draw it. */
+/** Their own logo, as they draw it, and always white. */
 function GitHubLogo() {
   return (
     <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden className="size-[1.25em]">

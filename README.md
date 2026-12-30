@@ -225,3 +225,19 @@ the faces work as well. [door/building.py](door/building.py) says what each of t
 
 Or tell your agent: "We don't have Aptus, we have this instead", with a link to how yours works. We have run it against a
 pretend relay, not yet on another real door.
+
+## Whose work is in it
+
+Nearly all of it is free to use and share, also for money. These are the exceptions:
+
+- **The model that knows faces**, LVFace-T. Its [makers](https://huggingface.co/bytedance-research/LVFace) share the code freely, but the
+  model itself only for non-commercial research. So it isn't in here: your door gets it from them the first time it starts, and whether that is
+  fine for your door is up to you.
+- **The weather**, from [Open-Meteo](https://open-meteo.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Free as long as
+  you don't earn money with it.
+
+[YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), which finds the faces, is under the MIT licence. So is
+[uisfx](https://uisfx.com), and it makes every sound on the spot, so there are no recordings. The licences of all that is built into the
+page come with it, in `assets/licences.txt`. The films are made with [ffmpeg](https://ffmpeg.org) (GPL), which is downloaded, not included. OpenAI's image model made the paintings and all the people. None of them exist.
+
+Paint your house from your own photo. Google doesn't allow it with a picture from Street View.

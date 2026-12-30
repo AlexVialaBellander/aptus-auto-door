@@ -109,15 +109,16 @@ class Door:
             except LoginRefused:
                 log.error("the portal refused the login, not trying again until a restart")
                 return
-            except PortalError as error:
+            except Exception as error:  # whatever it is: a door that stops listening is worse
                 trouble += 1
-                self.end_call()
-                log.warning("%s", error)
+                log.warning("%s", error, exc_info=not isinstance(error, PortalError))
+                with contextlib.suppress(Exception):
+                    await self.end_call()
             await asyncio.sleep(0 if self.call else min(self.every * 2**trouble, 300))
 
     async def _look(self) -> None:
         if not await self.portal.is_someone_calling():
-            self.end_call()
+            await self.end_call()
             return
         if self.call is None:
             since = int(time.time())
@@ -214,12 +215,12 @@ class Door:
         call.let_in = welcome[0]
         log.info("the face of %s opened the street door", welcome[0])
 
-    def end_call(self) -> None:
-        if self.call is None:
+    async def end_call(self) -> None:
+        call, self.call = self.call, None
+        if call is None:
             return
-        self.call.film.end(time.time())
-        self.calls.ended(self.call.since, int(time.time()), self.call.names, self.call.let_in is not None)
-        self.call = None
+        await asyncio.to_thread(call.film.end, time.time())  # the door can be opened meanwhile
+        self.calls.ended(call.since, int(time.time()), call.names, call.let_in is not None)
 
 
 def _machine() -> str:
@@ -234,7 +235,7 @@ def _machine() -> str:
 type Handler = Callable[[Request, Door, Key], Awaitable[Response]]
 
 
-def _with_key(handler: Handler, home: bool) -> Callable[[Request], Awaitable[Response]]:
+def _with_key(handler: Handler, home: bool, forever: bool) -> Callable[[Request], Awaitable[Response]]:
     async def checked(request: Request) -> Response:
         door = cast(Door, request.app.state.door)
         secret = request.headers.get("x-door-key", "")
@@ -248,7 +249,11 @@ def _with_key(handler: Handler, home: bool) -> Callable[[Request], Awaitable[Res
             return JSONResponse({"said": "This key has ended.", **ended}, 401)
         if home and not key.home:
             raise HTTPException(403, "This key only opens the door.")
-        return await handler(request, door, key)
+        if forever and key.ends is not None:
+            raise HTTPException(403, "Only for a key that never ends.")
+        answer = await handler(request, door, key)
+        answer.headers.setdefault("Cache-Control", "no-store")
+        return answer
 
     return checked
 
@@ -303,9 +308,9 @@ async def characters(request: Request) -> Response:
 
 
 def _picture(request: Request, folder: Path, name: str) -> Response:
-    file = folder / f"{name}.webp"
-    if not file.is_file() or file.parent != folder:
+    if name not in {file.stem for file in folder.glob("*.webp")}:  # a Mac also finds Way when asked for way
         raise HTTPException(404, "No such painting.")
+    file = folder / f"{name}.webp"
     picture = FileResponse(file, headers={"Cache-Control": "private, no-cache"}, stat_result=file.stat())
     if request.headers.get("if-none-match") == picture.headers["etag"]:
         return Response(status_code=304, headers=dict(picture.headers))
@@ -338,8 +343,6 @@ async def open_door(_: Request, door: Door, key: Key) -> Response:
 
 async def siri(_: Request, door: Door, key: Key) -> Response:
     """A shortcut with this key in it. Siri asks from anywhere, so it needs the public address."""
-    if key.ends is not None:
-        raise HTTPException(403, "Only for a key that never ends.")
     if door.home.link is None:
         raise HTTPException(409, "No public address yet")
     try:
@@ -347,7 +350,7 @@ async def siri(_: Request, door: Door, key: Key) -> Response:
     except subprocess.CalledProcessError as error:
         log.warning("could not sign the shortcut: %s", error.stderr)
         raise HTTPException(502, "Couldn't make it") from error
-    return Response(shortcut, media_type="application/octet-stream", headers={"Cache-Control": "no-store"})
+    return Response(shortcut, media_type="application/octet-stream")
 
 
 async def call(_: Request, door: Door, _key: Key) -> Response:
@@ -367,7 +370,7 @@ async def call(_: Request, door: Door, _key: Key) -> Response:
 async def camera(_: Request, door: Door, _key: Key) -> Response:
     if door.call is None or door.call.picture is None:
         raise HTTPException(404, "No picture right now.")
-    return Response(door.call.picture, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+    return Response(door.call.picture, media_type="image/jpeg")
 
 
 async def list_calls(_: Request, door: Door, _key: Key) -> Response:
@@ -390,11 +393,19 @@ async def forget_call(request: Request, door: Door, _key: Key) -> Response:
 def _private_file(file: Path) -> Response:
     if not file.is_file():
         raise HTTPException(404, "Not here any more.")
-    return FileResponse(file, headers={"Cache-Control": "no-store"})
+    return FileResponse(file)
 
 
-async def list_keys(_: Request, door: Door, _key: Key) -> Response:
-    return JSONResponse([asdict(key) for key in door.keys.all()])
+async def list_keys(_: Request, door: Door, key: Key) -> Response:
+    return JSONResponse([asdict(one) for one in door.keys.all() if not one.outlasts(key)])
+
+
+def _theirs(request: Request, door: Door, key: Key) -> int:
+    """The key they want to change. With one that ends, only those that end no later."""
+    wanted = int(request.path_params["key_id"])
+    if any(one.id == wanted and one.outlasts(key) for one in door.keys.all()):
+        raise HTTPException(403, "That key lasts longer than yours.")
+    return wanted
 
 
 async def lend_key(request: Request, door: Door, key: Key) -> Response:
@@ -412,17 +423,17 @@ async def lend_key(request: Request, door: Door, key: Key) -> Response:
     return JSONResponse(asdict(door.keys.lend(name, ends, home, way)), 201)
 
 
-async def show_way(request: Request, door: Door, _key: Key) -> Response:
+async def show_way(request: Request, door: Door, key: Key) -> Response:
     match await _body(request):
         case {"way": bool(way)}:
-            door.keys.show_way(int(request.path_params["key_id"]), way)
+            door.keys.show_way(_theirs(request, door, key), way)
         case _:
             raise HTTPException(422, "Show the way or not?")
     return Response(status_code=204)
 
 
 async def take_back_key(request: Request, door: Door, key: Key) -> Response:
-    key_id = int(request.path_params["key_id"])
+    key_id = _theirs(request, door, key)
     if key_id == key.id:
         raise HTTPException(409, "You're using this key right now.")
     door.keys.take_back(key_id)
@@ -526,10 +537,10 @@ def create_app(door: Door) -> Starlette:
         yield
         for task in tasks:
             task.cancel()
-        door.end_call()
+        await door.end_call()
 
-    def route(path: str, method: str, handler: Handler, home: bool = True) -> Route:
-        return Route(path, _with_key(handler, home), methods=[method])
+    def route(path: str, method: str, handler: Handler, home: bool = True, forever: bool = False) -> Route:
+        return Route(path, _with_key(handler, home, forever), methods=[method])
 
     app = Starlette(
         lifespan=watching,
@@ -542,7 +553,7 @@ def create_app(door: Door) -> Starlette:
             Route("/characters.webp", characters),
             route("/me", "GET", me, home=False),
             route("/open", "POST", open_door, home=False),
-            route("/siri", "GET", siri, home=False),
+            route("/siri", "GET", siri, home=False, forever=True),
             route("/scene", "GET", scene, home=False),
             route("/paintings/{name}", "GET", painting, home=False),
             route("/about", "GET", about),
@@ -559,10 +570,12 @@ def create_app(door: Door) -> Starlette:
             route("/phones", "POST", add_phone),
             route("/phones", "DELETE", forget_phone),
             route("/faces", "GET", list_faces),
-            route("/faces/{name}", "POST", add_face),
-            route("/faces/{name}", "PATCH", let_face_open),
+            route(
+                "/faces/{name}", "POST", add_face, forever=True
+            ),  # a face may open the door, and never ends
+            route("/faces/{name}", "PATCH", let_face_open, forever=True),
             route("/faces/{name}/{photo:int}", "GET", face_photo),
-            route("/faces/{name}", "DELETE", forget_face),
+            route("/faces/{name}", "DELETE", forget_face, forever=True),
             Mount("/assets", StaticFiles(directory=WEB / "assets")),
         ],
     )

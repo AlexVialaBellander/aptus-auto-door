@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { door, type Scene } from "@/lib/api"
 import { HIGH, street, vec2, vec4, WIDE, type Box, type Spot } from "@/street"
 import { doorAt, FOOT, GROUND, onWall, REACH, swingAt, type Swing } from "@/swing"
-import { buildProgram, weather } from "@/weather"
+import { buildProgram, standing, weather } from "@/weather"
 
 const { entrance, glass, light } = street
 const [bottom, top] = street.door
@@ -259,13 +259,20 @@ function Entry({ scene, swing, onShown }: { scene: Scene; swing: Swing | null; o
       const big = all.width / WIDE // it may be sharper than the others
       return createImageBitmap(all, LEFT * big, TOP * big, (RIGHT - LEFT) * big, (BOTTOM - TOP) * big)
     })
-    const near = street.tree ? door.painting("near") : new ImageData(1, 1)
-    Promise.all([door.painting(painting), door.painting(night), place, near]).then(
-      ([day, dark, doorway, near]) => {
+    const tree = street.tree ? door.painting("near").then(standing) : null
+    Promise.all([door.painting(painting), door.painting(night), place, tree]).then(
+      ([day, dark, doorway, stands]) => {
         if (gone) return
-        hang(tools, { painting: day, night: dark, doorway, parts: partsOf(), near })
+        hang(tools, {
+          painting: day,
+          night: dark,
+          doorway,
+          parts: partsOf(),
+          near: stands?.picture ?? new ImageData(1, 1),
+        })
+        for (const hung of [day, dark, doorway]) hung.close() // the graphics chip has them now
         gl.uniformMatrix3fv(set("ground"), false, GROUND)
-        if (falling !== "nothing" && !calm.matches) fall = weather(gl, falling, painting === night, NEAR)
+        if (falling !== "nothing" && !calm.matches) fall = weather(gl, falling, painting === night, NEAR, stands)
         wake.current = () => {
           cancelAnimationFrame(frame)
           frame = requestAnimationFrame(draw)

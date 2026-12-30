@@ -23,8 +23,8 @@ url = "https://example.aptustotal.se/AptusPortal"
 door = 6
 
 [town]
-latitude = 57.71
-longitude = 11.97
+latitude = 59.33
+longitude = 18.07
 ```
 
 `url` is the page where you open the door today, up to and with `AptusPortal`. The town is only for the weather.
@@ -63,7 +63,7 @@ wrong, say it more clearly in `looks` and run it again. Rename the best one to `
 uv run python -m tools.paint home all
 ```
 
-It paints the other 20, eight at a time, in about ten minutes: 19 kinds of weather, `doorway` with the door leaf taken
+It paints the other 20, eight at a time, in about ten minutes: 18 more kinds of weather, `doorway` with the door leaf taken
 away, and `bare` without the tree. If the entrance moved more than 4 pixels it paints that one again, because the door
 would jump when the weather changes. Look at all of them. Delete a bad one and run it again: it only paints what is missing.
 
@@ -98,7 +98,8 @@ written the same way, corner by corner around each one, without what holds them.
 
 A box, such as `entrance` or one in `windows`, is left, top, right, bottom. Take windows that are dark in `winter-night`. A line, such as
 one in `ledges`, is where it starts and where it ends, and on a deep ledge it runs through the middle. What stands around the
-tree goes in `tree.ledges`. The handle is drawn 6 pixels thick.
+tree goes in `tree.ledges`. `tree.foot` is where the trunk meets the ground, because that tells how far away it stands, and what falls
+behind it. The handle is drawn 6 pixels thick.
 
 Three things aren't in the picture. `size` is how wide and high the door is, in metres. `seconds` is how long it takes to open, how long it
 stands open and how long it takes to close, so time it. And `eye` is where you stood with the camera, in metres from the

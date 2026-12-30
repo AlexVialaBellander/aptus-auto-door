@@ -94,5 +94,5 @@ async def look_outside(latitude: float, longitude: float) -> Scene:
         sun = f"Dark {sunset:%H:%M}"
     else:
         sun = f"Light {sunrise:%H:%M}" if here < sunrise else f"Dark since {sunset:%H:%M}"
-    code, snow_cm = int(now["weather_code"]), now["snow_depth"] * 100
+    code, snow_cm = int(now["weather_code"]), (now["snow_depth"] or 0) * 100
     return scene(here.date(), code, is_day, snow_cm, now["temperature_2m"], sun)

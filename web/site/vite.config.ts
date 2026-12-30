@@ -17,6 +17,9 @@ export default defineConfig({
     // What the door service writes into the page, see app.py.
     { name: "street", transformIndexHtml: (html) => html.replace("{}", JSON.stringify(home.street)) },
   ],
-  build: { rolldownOptions: { input: [here("index.html"), here("phone.html")] } },
+  build: {
+    license: { fileName: "assets/licences.txt" },
+    rolldownOptions: { input: [here("index.html"), here("phone.html")] },
+  },
   resolve: { alias: { "@": here("../src") } },
 })
