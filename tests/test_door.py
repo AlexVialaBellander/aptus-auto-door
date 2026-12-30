@@ -6,6 +6,7 @@ from base64 import urlsafe_b64decode, urlsafe_b64encode
 from collections.abc import Callable, Iterator
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 
 import cv2
 import http_ece
@@ -25,6 +26,7 @@ from door.keys import Keys
 from door.pretend import NO_PICTURE, FakePortal, portal_of
 from door.push import Push
 from door.scene import Scene, scene
+from door.setup import Setup, create_setup, portal_url, typed
 
 HOME = load(Path(__file__).parent.parent / "example")
 
@@ -588,3 +590,76 @@ def test_faces_are_kept_and_forgotten(house: House, anna: Phone, tmp_path: Path)
     assert anna("DELETE", "/faces/Åsa-Li").status_code == 204
     assert anna("GET", "/faces").json() == []
     assert list((tmp_path / "faces").iterdir()) == []
+
+
+def test_someone_without_a_home_folder_types_it_all_in_on_the_page(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    portal, keys, file = FakePortal(), Keys(tmp_path / "keys.sqlite"), tmp_path / "home.json"
+    asked, code = portal.transport(), "a-code-that-is-long-enough"
+    finished: list[bool] = []
+
+    async def answer(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "anna.example":
+            return await asked.handle_async_request(request)
+        if request.url.host != "geocoding-api.open-meteo.com":
+            raise httpx.ConnectError("nobody there")
+        places = {"Lund": {"latitude": 55.7, "longitude": 13, "country": "Sweden"}}
+        found = places.get(request.url.params["name"])
+        return httpx.Response(200, json={"results": [found]} if found else {"generationtime_ms": 0.1})
+
+    made = Setup(HOME, keys, code, file, lambda: finished.append(True), httpx.MockTransport(answer))
+    client = TestClient(create_setup(made))
+    login = {"url": "anna.example/AptusPortal/Account/Login?x=1", "username": " anna ", "password": "secret"}
+    mine = {"address": "Cherry Street 5", "town": "Lund", "name": "Anna", "link": "https://my.example"}
+
+    def ask(path: str, sent: object, given: str = code) -> tuple[int, Any]:
+        got = client.post(path, json=sent, headers={"x-door-key": given})
+        return got.status_code, got.json()
+
+    assert client.get("/me").json()["key"] == "none"
+    assert ask("/setup/doors", login, "a-wrong-one")[1]["key"] == "unknown"
+    assert ask("/setup", {**login, **mine, "door": 6}, "a-wrong-one")[0] == 401
+    assert portal.logins == 0 and not file.exists()
+
+    assert client.get("/me", headers={"x-door-key": code}).json()["key"] == "setup"
+    assert ask("/setup/doors", {**login, "password": "wrong"}) == (
+        422,
+        {"said": "Wrong username or password."},
+    )
+    assert portal.logins == 1  # tried once, so nobody gets locked out
+    assert ask("/setup/doors", {**login, "url": "nobody.example"})[0] == 502
+    assert ask("/setup/doors", login) == (200, [{"door": 6, "name": "Entré Street door"}])
+    assert (
+        ask("/setup", {**login, **mine, "door": 6, "town": "Nowhere"})[1]["said"] == "I can't find that town."
+    )
+    assert ask("/setup", {**login, **mine, "door": 6, "name": " "})[0] == 422
+    assert not finished and not file.exists() and keys.all() == []
+
+    status, answered = ask("/setup", {**login, **mine, "door": 6})
+    assert status == 201 and finished == [True] and portal.opened == 0
+    key = keys.find(answered["secret"])
+    assert key and key.home and key.ends is None and key.name == "Anna"
+    assert file.stat().st_mode & 0o777 == 0o600
+    monkeypatch.setenv("DOOR_SETUP", code)
+    found = typed(file)
+    assert found
+    home = found.home(HOME)
+    assert (home.address, home.link, home.way) == ("Cherry Street 5", "https://my.example", None)
+    assert (home.portal.url, home.portal.door) == ("https://anna.example/AptusPortal", 6)
+    monkeypatch.setenv("DOOR_SETUP", "another-code-long-enough")
+    assert typed(file) is None  # so it asks again, and every key stays
+
+
+@pytest.mark.parametrize(
+    ("copied", "url"),
+    [
+        ("https://a.aptustotal.se/AptusPortal", "https://a.aptustotal.se/AptusPortal"),
+        (" https://a.se/AptusPortal/Account/Login?ReturnUrl=%2fAptusPortal%2f ", "https://a.se/AptusPortal"),
+        ("http://a.se:81/bo/aptusportal/Lock", "http://a.se:81/bo/aptusportal"),
+        ("a.se", "https://a.se/AptusPortal"),
+        ("https://a.se/", "https://a.se/AptusPortal"),
+    ],
+)
+def test_any_page_of_the_portal_will_do_as_its_address(copied: str, url: str):
+    assert portal_url(copied) == url

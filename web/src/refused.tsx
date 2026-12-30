@@ -3,8 +3,10 @@ import { DeadKey } from "@/key-signal"
 import type { Refusal } from "@/lib/api"
 import { when } from "@/lib/time"
 
+type Why = Exclude<Refusal, { key: "setup" }> | { key: "offline" }
+
 /** Anyone without a working key ends up here. It never says where the door is. */
-export function Refused({ why }: { why: Refusal | { key: "offline" } }) {
+export function Refused({ why }: { why: Why }) {
   const { title, line, next } = saying(why)
   return (
     <main className="relative flex h-full flex-col justify-between p-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
@@ -34,7 +36,7 @@ export function Arriving() {
   )
 }
 
-function saying(why: Refusal | { key: "offline" }): { title: string; line: string; next: string } {
+function saying(why: Why): { title: string; line: string; next: string } {
   switch (why.key) {
     case "none":
       return { title: "No key", line: "This door only opens with one", next: "Got a link? Open all of it" }

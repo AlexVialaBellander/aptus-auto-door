@@ -8,7 +8,7 @@ secret "door_password" {}
 
 service "door" {
   build   = build.door
-  command = "/door/.venv/bin/python -m door"
+  command = "/door/start"
 
   endpoint {
     public = true

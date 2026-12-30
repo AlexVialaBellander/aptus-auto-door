@@ -18,7 +18,7 @@ from starlette.applications import Starlette
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response
-from starlette.routing import Mount, Route
+from starlette.routing import BaseRoute, Mount, Route
 from starlette.staticfiles import StaticFiles
 
 from .building import Building, DoorStayedShut, LoginRefused, NoAnswer, PortalError
@@ -305,11 +305,6 @@ async def painting(request: Request, door: Door, key: Key) -> Response:
     return _picture(request, folder, name)
 
 
-async def characters(request: Request) -> Response:
-    """The street as people without a key see it: small, and without a word."""
-    return _picture(request, cast(Door, request.app.state.door).home.paintings, "characters")
-
-
 def _picture(request: Request, folder: Path, name: str) -> Response:
     if name not in {file.stem for file in folder.glob("*.webp")}:  # a Mac also finds Way when asked for way
         raise HTTPException(404, "No such painting.")
@@ -412,7 +407,7 @@ def _theirs(request: Request, door: Door, key: Key) -> int:
 
 
 async def lend_key(request: Request, door: Door, key: Key) -> Response:
-    match await _body(request):
+    match await body(request):
         case {"name": str(name), "ends": int() | None as ends, "home": bool(home), "way": bool(way)}:
             name = name.strip()
         case _:
@@ -427,7 +422,7 @@ async def lend_key(request: Request, door: Door, key: Key) -> Response:
 
 
 async def show_way(request: Request, door: Door, key: Key) -> Response:
-    match await _body(request):
+    match await body(request):
         case {"way": bool(way)}:
             door.keys.show_way(_theirs(request, door, key), way)
         case _:
@@ -454,7 +449,7 @@ async def list_faces(_: Request, door: Door, _key: Key) -> Response:
 
 
 async def let_face_open(request: Request, door: Door, _key: Key) -> Response:
-    match await _body(request):
+    match await body(request):
         case {"opens": bool(opens)}:
             door.faces.let_open(request.path_params["name"], opens)
         case _:
@@ -500,7 +495,7 @@ async def forget_face(request: Request, door: Door, _key: Key) -> Response:
 
 
 async def add_phone(request: Request, door: Door, key: Key) -> Response:
-    match await _body(request):
+    match await body(request):
         case {"endpoint": str(endpoint), "keys": {"p256dh": str(p256dh), "auth": str(auth)}} if (
             endpoint.startswith("https://")
         ):
@@ -512,7 +507,7 @@ async def add_phone(request: Request, door: Door, key: Key) -> Response:
 
 
 async def forget_phone(request: Request, door: Door, _key: Key) -> Response:
-    match await _body(request):
+    match await body(request):
         case {"endpoint": str(endpoint)}:
             door.keys.forget_phone(endpoint)
         case _:
@@ -520,28 +515,39 @@ async def forget_phone(request: Request, door: Door, _key: Key) -> Response:
     return Response(status_code=204)
 
 
-def _file(name: str) -> Route:
-    async def send(_: Request) -> Response:
-        return FileResponse(WEB / name, headers={"Cache-Control": "no-cache"})
+def pages(home: Home) -> list[BaseRoute]:
+    """What anyone gets, also without a key: the page with nothing in it yet, and the street in characters."""
 
-    return Route(f"/{name}", send)
+    async def page(_: Request) -> Response:
+        """With what it has to know before it can draw anything: where the door and the windows are."""
+        where = home.street.model_dump_json(exclude={"looks": True, "hall": True, "tree": {"looks"}})
+        return HTMLResponse((WEB / "index.html").read_text().replace("{}", where, 1), headers=PAGE_RULES)
+
+    async def characters(request: Request) -> Response:
+        return _picture(request, home.paintings, "characters")
+
+    def file(name: str) -> Route:
+        async def send(_: Request) -> Response:
+            return FileResponse(WEB / name, headers={"Cache-Control": "no-cache"})
+
+        return Route(f"/{name}", send)
+
+    return [
+        Route("/", page),
+        Route("/characters.webp", characters),
+        *(file(name) for name in ("worker.js", "manifest.webmanifest", "icon.png")),
+        Mount("/assets", StaticFiles(directory=WEB / "assets")),
+    ]
 
 
-async def page(request: Request) -> Response:
-    """With what the page has to know before it can draw anything: where the door and the windows are."""
-    street = cast(Door, request.app.state.door).home.street
-    where = street.model_dump_json(exclude={"looks": True, "hall": True, "tree": {"looks"}})
-    return HTMLResponse((WEB / "index.html").read_text().replace("{}", where, 1), headers=PAGE_RULES)
-
-
-async def _body(request: Request) -> object:
+async def body(request: Request) -> object:
     try:
         return cast(object, await request.json())
     except ValueError:
         return None
 
 
-async def _say(_: Request, error: Exception) -> Response:
+async def say(_: Request, error: Exception) -> Response:
     assert isinstance(error, HTTPException)  # noqa: S101
     return JSONResponse({"said": error.detail}, error.status_code)
 
@@ -560,13 +566,9 @@ def create_app(door: Door) -> Starlette:
 
     app = Starlette(
         lifespan=watching,
-        exception_handlers={HTTPException: _say},
+        exception_handlers={HTTPException: say},
         routes=[
-            Route("/", page),
-            _file("worker.js"),
-            _file("manifest.webmanifest"),
-            _file("icon.png"),
-            Route("/characters.webp", characters),
+            *pages(door.home),
             route("/me", "GET", me, home=False),
             route("/open", "POST", open_door, home=False),
             route("/siri", "GET", siri, home=False, forever=True),
@@ -593,7 +595,6 @@ def create_app(door: Door) -> Starlette:
             route("/faces/{name}/{photo:int}", "GET", face_photo),
             route("/faces/{name}/{photo:int}", "DELETE", remove_photo, forever=True),
             route("/faces/{name}", "DELETE", forget_face, forever=True),
-            Mount("/assets", StaticFiles(directory=WEB / "assets")),
         ],
     )
     app.state.door = door

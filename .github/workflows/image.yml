@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [door/**, models/**, web/**, "!web/site/**", Dockerfile, pyproject.toml, uv.lock, .github/workflows/image.yml]
+    paths: [door/**, example/**, models/**, start, web/**, "!web/site/**", Dockerfile, pyproject.toml, uv.lock, .github/workflows/image.yml]
 permissions:
   contents: read
   packages: write
@@ -27,7 +27,7 @@ jobs:
       - run: docker build -t $IMAGE:${{ matrix.tag }} .
       - name: Someone rings, and it knows who
         run: |
-          docker run -d --name door --memory 384m --memory-swap 384m -p 8460:8460 -v ./example:/door/home:ro $IMAGE:${{ matrix.tag }} pretend
+          docker run -d --name door --memory 384m --memory-swap 384m -p 8460:8460 $IMAGE:${{ matrix.tag }} pretend
           curl --retry 60 --retry-delay 1 --retry-all-errors -sf localhost:8460/ring
           sleep 10
           docker logs door 2>&1 | grep "it looks like Maja"

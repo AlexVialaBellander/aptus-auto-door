@@ -1,4 +1,5 @@
-"""python -m door                runs the service, with the portal login in DOOR_USERNAME and DOOR_PASSWORD
+"""python -m door                runs the service, with the portal login in DOOR_USERNAME and DOOR_PASSWORD.
+                              Without a home/ folder it first asks for all of that on its own page
 python -m door doors          the street doors that login may open, to pick one for home.toml. Opens nothing
 python -m door lend Anna      a key for someone who lives here: open the link it prints on their phone
 python -m door pretend        only the weather is real, nothing opens. `pretend snow-grey` picks that too"""
@@ -19,6 +20,7 @@ from starlette.requests import Request
 from starlette.responses import PlainTextResponse, Response
 from starlette.routing import Route
 
+from . import setup
 from .app import Door, create_app
 from .aptus import Portal
 from .building import Building, PortalError
@@ -31,6 +33,9 @@ from .push import Push
 from .scene import SCENES, Scene
 
 ROOT = Path(__file__).parent.parent
+OURS, EXAMPLE = ROOT / "home", ROOT / "example"
+TYPED = DATA / "home.json"  # what someone typed on the page, if there is no home/
+HOST = os.environ.get("DOOR_HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8460"))
 
 
@@ -55,10 +60,7 @@ def make(
 
 
 def serve(app: Starlette) -> None:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
-    logging.getLogger("httpx").setLevel(logging.WARNING)
-    host = os.environ.get("DOOR_HOST", "127.0.0.1")
-    uvicorn.run(app, host=host, port=PORT, access_log=False, log_level="warning")
+    uvicorn.run(app, host=HOST, port=PORT, access_log=False, log_level="warning")
 
 
 def pretend_scene(painting: str) -> Scene:
@@ -104,23 +106,41 @@ def pretend(home: Home, painting: str | None) -> None:
         serve(app)
 
 
+def here() -> Home:
+    """As far as we know it, without asking anyone. Before someone set it up it is the example."""
+    if OURS.exists():
+        return load(OURS)
+    typed, street = setup.typed(TYPED), load(EXAMPLE)
+    return typed.home(street) if typed else street
+
+
+def settle() -> tuple[Home, Building]:
+    """From home/ and .env. Without a home/, from what someone types on the page that then asks for it."""
+    if OURS.exists():
+        home = load(OURS)
+        return home, aptus(home)  # not Aptus? Yours goes here, see door/building.py
+    street = load(EXAMPLE)
+    typed = setup.typed(TYPED) or setup.ask(street, Keys(DATA / "keys.sqlite"), TYPED, HOST, PORT)
+    return typed.home(street), typed.login()
+
+
 def main() -> None:
-    home = load(ROOT / "home")
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     DATA.mkdir(mode=0o700, exist_ok=True)
     match sys.argv[1:]:
         case []:
-            building = aptus(home)  # not Aptus? Yours goes here, see door/building.py
-            serve(create_app(make(home, building, DATA)))
+            serve(create_app(make(*settle(), DATA)))
         case ["doors"]:
             try:
-                for number, name in asyncio.run(aptus(home).doors()).items():
+                for number, name in asyncio.run(aptus(here()).doors()).items():
                     print(f"door = {number}  # {name}")
             except PortalError as error:
                 sys.exit(f"{error}")
         case ["lend", name]:
-            print(link(home, Keys(DATA / "keys.sqlite").lend(name, ends=None, home=True).secret))
+            print(link(here(), Keys(DATA / "keys.sqlite").lend(name, ends=None, home=True).secret))
         case ["pretend", *painting] if len(painting) < 2:
-            pretend(home, painting[0] if painting else None)
+            pretend(here(), painting[0] if painting else None)
         case _:
             sys.exit(__doc__)
 

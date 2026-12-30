@@ -78,11 +78,14 @@ class FakePortal:
             case _:
                 return Response(status_code=404)
 
-    def transport(self) -> httpx.ASGITransport:
-        """How a Portal reaches this one: without a network."""
+    def app(self) -> Starlette:
         login = Route("/AptusPortal/Account/Login", self.login, methods=["GET", "POST"])
         lock = [Route(f"/AptusPortal/Lock{rest}", self.lock) for rest in ("", "/{what:path}")]
-        return httpx.ASGITransport(Starlette(routes=[login, *lock]))
+        return Starlette(routes=[login, *lock])
+
+    def transport(self) -> httpx.ASGITransport:
+        """How a Portal reaches this one: without a network."""
+        return httpx.ASGITransport(self.app())
 
 
 def portal_of(fake: FakePortal, password: str = "secret") -> Portal:  # noqa: S107

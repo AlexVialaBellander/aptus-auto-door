@@ -1,0 +1,11 @@
+#!/bin/sh
+# How the container starts. Some hosts hand it a disk that only root may write to. So it makes that disk ours, and then
+# it is never root again.
+export DOOR_DATA="${DOOR_DATA:-/door/data}"
+umask 077
+cd /door || exit
+if [ "$(id -u)" = 0 ]; then
+  chown -R door: "$DOOR_DATA"
+  exec setpriv --reuid door --regid door --clear-groups --no-new-privs .venv/bin/python -m door "$@"
+fi
+exec .venv/bin/python -m door "$@"

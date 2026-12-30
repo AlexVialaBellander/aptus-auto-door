@@ -9,6 +9,7 @@ import { door, whenRefused, type Me, type Refusal } from "@/lib/api"
 import { useNow } from "@/lib/time"
 import { useCall, type CallNow } from "@/lib/use-call"
 import { Arriving, Refused } from "@/refused"
+import { SetupScreen } from "@/setup-screen"
 import { HAS_SIRI, SiriScreen } from "@/siri-screen"
 import { WayScreen } from "@/way-screen"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -51,11 +52,7 @@ export function App() {
         </Card>
       )
     case "refused":
-      return (
-        <Card>
-          <Refused why={visitor.why} />
-        </Card>
-      )
+      return <Card>{visitor.why.key === "setup" ? <SetupScreen /> : <Refused why={visitor.why} />}</Card>
     case "here":
       return <Card>{visitor.me.home ? <Home me={visitor.me} onMine={look} /> : <Guest me={visitor.me} />}</Card>
     default:
