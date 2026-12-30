@@ -567,7 +567,7 @@ def test_a_face_model_that_was_changed_is_refused(tmp_path: Path, monkeypatch: p
 
 @needs_photos
 def test_faces_are_kept_and_forgotten(house: House, anna: Phone, tmp_path: Path):
-    assert anna("POST", "/faces/Icon", content=NO_PICTURE).status_code == 422
+    assert anna("POST", "/faces/Icon", content=NO_PICTURE.read_bytes()).status_code == 422
     assert anna("POST", "/faces/Junk", content=b"not a photo").status_code == 422
     assert anna("POST", "/faces/..%2Fout", content=BLAIR[0].read_bytes()).status_code in (404, 422)
     assert anna("POST", "/faces/..", content=BLAIR[0].read_bytes()).status_code in (404, 405, 422)
