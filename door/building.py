@@ -11,8 +11,8 @@ class Building(Protocol):
         ...
 
     async def is_someone_calling(self) -> bool:
-        """Asked every 5 seconds, and every second while they do. So remember a bell that is only pressed for a
-        moment. Always False is fine: then nobody is ever seen ringing."""
+        """Asked every 5 seconds, and every second while they do. So remember a bell that is only pressed for
+        a moment. Always False is fine: then nobody is ever seen ringing."""
         ...
 
     async def picture(self) -> bytes | None:
