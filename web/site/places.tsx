@@ -1,8 +1,8 @@
 import { cn } from "cn"
 
 const LEAST = [
-  ["1 GB", "memory"],
-  ["2 GB", "disk"],
+  ["1 GB", "min. memory"],
+  ["2 GB", "min. disk"],
   ["64-bit", "ARM or Intel"],
 ]
 
