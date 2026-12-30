@@ -19,7 +19,8 @@ from starlette.responses import PlainTextResponse, Response
 from starlette.routing import Route
 
 from .app import Door, create_app
-from .aptus import Portal, PortalError
+from .aptus import Portal
+from .building import Building, PortalError
 from .calls import Calls
 from .faces import Faces
 from .home import Home, load
@@ -36,7 +37,7 @@ def link(home: Home, secret: str) -> str:
     return f"{home.link or f'http://localhost:{PORT}'}/#{secret}"
 
 
-def real_portal(home: Home) -> Portal:
+def aptus(home: Home) -> Portal:
     username, password = (os.environ.get(name) for name in ("DOOR_USERNAME", "DOOR_PASSWORD"))
     if not username or not password:
         sys.exit("Put the portal login in DOOR_USERNAME and DOOR_PASSWORD: cp .env.example .env")
@@ -44,7 +45,7 @@ def real_portal(home: Home) -> Portal:
 
 
 def make(
-    home: Home, portal: Portal, data: Path, weather: Callable[[], Awaitable[Scene]] | None = None
+    home: Home, portal: Building, data: Path, weather: Callable[[], Awaitable[Scene]] | None = None
 ) -> Door:
     if home.missing:
         sys.exit(f"{home.paintings} lacks {', '.join(home.missing)}. docs/home.md says how to make them.")
@@ -106,10 +107,11 @@ def main() -> None:
     data.mkdir(mode=0o700, exist_ok=True)
     match sys.argv[1:]:
         case []:
-            serve(create_app(make(home, real_portal(home), data)))
+            building = aptus(home)  # not Aptus? Yours goes here, see door/building.py
+            serve(create_app(make(home, building, data)))
         case ["doors"]:
             try:
-                for number, name in asyncio.run(real_portal(home).doors()).items():
+                for number, name in asyncio.run(aptus(home).doors()).items():
                     print(f"door = {number}  # {name}")
             except PortalError as error:
                 sys.exit(f"{error}")

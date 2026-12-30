@@ -7,8 +7,8 @@ You need [uv](https://docs.astral.sh/uv/) and Node. Build the page once: `cd web
 it looks, at any time, without touching anything real:
 
 ```sh
-uv run python -m door pretend               # with the weather in your town right now
-uv run python -m door pretend snow-grey     # or this one
+uv run python -m door pretend              # with the weather in your town right now
+uv run python -m door pretend snow-grey    # or this one
 ```
 
 It prints a key, a link that makes someone ring, and one that changes the weather while it runs.
@@ -82,23 +82,26 @@ from the left and the top of `summer-sun.webp`. Being off by a few is the differ
 measure in a piece of it, blown up and with a ruler along the edges:
 
 ```sh
-uv run python -m tools.paint home zoom summer-sun 660 1190 740 1270     # left, top, right, bottom. Look at home/zoom.png
+uv run python -m tools.paint home zoom summer-sun 660 1190 740 1270
 ```
 
-| | |
-| --- | --- |
-| `entrance` | left, top, right, bottom of everything that lights up with the door: the door, its frame, the window above, **and the lamp beside it** with some wall around |
-| `door` | the part that swings, with the dark gap around it, up to where the frame begins. Four corners **in this order: hinge bottom, hinge top, handle top, handle bottom** |
-| `size` | of that part in metres, wide and high |
-| `eye` | where you stood with the camera, in metres from the bottom hinge: along the wall towards the handle, up, away from the wall. On the other side of the hinge the first is less than 0 |
-| `seconds` | how long your door takes to open, stands open, and takes to close. Time it |
-| `glass` | the panes without what holds them, each with its corners, one after the other around it. In the door and beside it |
-| `handle` | the line through its middle. It is drawn 6 pixels thick |
-| `light` | the small light on the reader that turns green. None there? Leave it out |
-| `windows` | left, top, right, bottom of a few, with their frames. Lights go on and off in them for people without a key, so take ones that are dark in `winter-night` |
-| `ledges` | lines where snow can lie: from left, top to right, bottom. On a deep one, through its middle |
-| `tree.foot`, `tree.top` | where it stands, and how high it reaches. It moves in the wind |
-| `tree.ledges` | the same as `ledges`, for what stands around its foot |
+The numbers are the left, top, right and bottom of the piece, and it lands in `home/zoom.png`. These are the ones to measure. The names are the same in `home.toml`, and [example/home.toml](../example/home.toml) has
+the numbers for this house.
+
+<img src="pictures/measure.webp" alt="The example house with every part that is measured drawn on it: windows, tree, ledges, handle, entrance, glass, light and door">
+
+`door` is the one that matters most. It is the leaf with the dark gap around it, up to where the frame begins, and its four
+corners come in the order of the red numbers: hinge bottom, hinge top, handle top, handle bottom. Panes in `glass` are
+written the same way, corner by corner around each one, without what holds them.
+
+A box, such as `entrance` or one in `windows`, is left, top, right, bottom. Take windows that are dark in `winter-night`. A line, such as
+one in `ledges`, is where it starts and where it ends, and on a deep ledge it runs through the middle. What stands around the
+tree goes in `tree.ledges`. The handle is drawn 6 pixels thick.
+
+Three things aren't in the picture. `size` is how wide and high the door is, in metres. `seconds` is how long it takes to open, how long it
+stands open and how long it takes to close, so time it. And `eye` is where you stood with the camera, in metres from the
+bottom hinge: along the wall towards the handle, up, and away from the wall. If you stood on the other side of the hinge, the
+first number is less than 0.
 
 ```sh
 uv run python -m tools.paint home check

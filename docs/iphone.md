@@ -2,11 +2,21 @@
 
 Your key is a link. Open it in Safari and put it on your Home Screen, then it is an app.
 
-| 1. Press ••• | 2. Share | 3. View More |
-| :---: | :---: | :---: |
-| <img src="pictures/iphone-1.webp" width="240"> | <img src="pictures/iphone-2.webp" width="240"> | <img src="pictures/iphone-3.webp" width="240"> |
-| **4. Add to Home Screen** | **5. Add** | **6. There it is** |
-| <img src="pictures/iphone-4.webp" width="240"> | <img src="pictures/iphone-5.webp" width="240"> | <img src="pictures/iphone-6.webp" width="240"> |
+In Safari, press the three dots at the bottom, then Share, then View More.
+
+<p align="center">
+<img src="pictures/iphone-1.webp" width="32%" alt="Step 1">
+<img src="pictures/iphone-2.webp" width="32%" alt="Step 2">
+<img src="pictures/iphone-3.webp" width="32%" alt="Step 3">
+</p>
+
+There you press Add to Home Screen, then Add, and Door is on your Home Screen.
+
+<p align="center">
+<img src="pictures/iphone-4.webp" width="32%" alt="Step 4">
+<img src="pictures/iphone-5.webp" width="32%" alt="Step 5">
+<img src="pictures/iphone-6.webp" width="32%" alt="Step 6">
+</p>
 
 These are from iOS 26. On older ones the share button (a square with an arrow) is in the bar itself, and Add to Home
 Screen is further down in its list.
@@ -19,9 +29,13 @@ working at once.
 
 Only from the app on the Home Screen, not from Safari, and only if you live there.
 
-| 1. Calls, then the bell | 2. Switch it on | 3. Allow |
-| :---: | :---: | :---: |
-| <img src="pictures/iphone-7.webp" width="240"> | <img src="pictures/iphone-8.webp" width="240"> | <img src="pictures/iphone-9.webp" width="240"> |
+In the app, open Calls and press the bell at the top. Switch it on, and press Allow when the iPhone asks.
+
+<p align="center">
+<img src="pictures/iphone-7.webp" width="32%" alt="Step 1">
+<img src="pictures/iphone-8.webp" width="32%" alt="Step 2">
+<img src="pictures/iphone-9.webp" width="32%" alt="Step 3">
+</p>
 
 You hear about every ring, everyone who is let in by their face, and every key that is used.
 

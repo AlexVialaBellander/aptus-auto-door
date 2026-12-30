@@ -21,7 +21,7 @@ from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Respon
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
-from .aptus import DoorStayedShut, LoginRefused, NoAnswer, Portal, PortalError
+from .building import Building, DoorStayedShut, LoginRefused, NoAnswer, PortalError
 from .calls import KEPT, RATE, Calls, Film
 from .faces import Faces, NoFace
 from .home import Home
@@ -69,7 +69,7 @@ class Door:
     def __init__(
         self,
         home: Home,
-        portal: Portal,
+        portal: Building,
         keys: Keys,
         faces: Faces,
         calls: Calls,

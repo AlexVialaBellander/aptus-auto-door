@@ -15,8 +15,8 @@ from cv2.typing import MatLike
 
 MODELS = Path(__file__).parent.parent / "models"
 # How alike two faces are, from tests/measure_faces.py. Another recogniser needs other limits.
-SAME_PERSON = 0.22  # to say a name. 1 stranger in 770 gets this far
-CERTAIN = 0.32  # to open the door. 1 stranger in 180,000
+SAME_PERSON = 0.22  # to say a name. 1 stranger in 800 gets this far
+CERTAIN = 0.32  # to open the door. 1 stranger in 110,000
 OPENS = "opens"  # an empty file with this name next to someone's photos: their face opens the door
 # Where the recogniser wants the eyes, the nose and the corners of the mouth in its 112 x 112 picture.
 SPOTS = np.array(

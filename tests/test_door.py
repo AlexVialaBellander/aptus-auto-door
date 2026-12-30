@@ -190,6 +190,31 @@ def test_the_page_knows_where_the_door_is_but_not_whose(house: House):
     assert house.client.get("/characters.webp").content[8:12] == b"WEBP"
 
 
+def test_a_building_without_aptus(tmp_path: Path):
+    """The three things in door/building.py are all it takes."""
+
+    class Relay:
+        opened = 0
+
+        async def open_street_door(self) -> None:
+            self.opened += 1
+
+        async def is_someone_calling(self) -> bool:
+            return False
+
+        async def picture(self) -> bytes | None:
+            return None
+
+    relay, keys = Relay(), Keys(tmp_path / "keys.sqlite")
+    faces, calls = Faces(tmp_path / "faces"), Calls(tmp_path / "calls")
+    door = Door(HOME, relay, keys, faces, calls, Push(tmp_path / "push.pem"), every=0.02, weather=rain)
+    ours = {"x-door-key": keys.lend("Anna", None, home=True).secret}
+    with TestClient(create_app(door)) as client:
+        assert client.post("/open", headers=ours).json() == {"said": "The door is open."}
+        assert client.get("/call", headers=ours).json()["calling"] is False
+    assert relay.opened == 1
+
+
 def test_the_portal_says_which_doors_there_are():
     assert asyncio.run(portal_of(FakePortal()).doors()) == {6: "Entré Street door"}
 

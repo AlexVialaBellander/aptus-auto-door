@@ -8,25 +8,11 @@ from typing import cast
 
 import httpx
 
+from .building import DoorStayedShut, LoginRefused, NoAnswer, PortalError
+
 # The portal answers with this grey "no picture" icon whenever nobody is calling.
 NO_PICTURE = "f1297951"
 HEADERS = {"Accept-Language": "sv-SE,sv;q=0.9", "User-Agent": "Mozilla/5.0 (Macintosh) AppleWebKit/537.36"}
-
-
-class PortalError(Exception):
-    """The portal could not be reached, or did not do what we asked."""
-
-
-class LoginRefused(PortalError):
-    """Wrong username or password. Never retried, so we can't lock the account."""
-
-
-class DoorStayedShut(PortalError):
-    """The portal answered, and the door did not open."""
-
-
-class NoAnswer(PortalError):
-    """Nothing came back in time, so we can't know if it did what we asked."""
 
 
 def _field(page: str, name: str) -> str:
