@@ -1,6 +1,6 @@
 import { useEffect, useRef, type PointerEvent } from "react"
 
-import { easel, framing, hang } from "@/entry"
+import { easel, framing, hang, putAway, whileSeen } from "@/entry"
 import { feel } from "@/lib/feel"
 import { HIGH, street, vec4, WIDE } from "@/street"
 import { FOOT } from "@/swing"
@@ -146,7 +146,7 @@ export function CodeEntry({ searching = false, locked = false }: { searching?: b
     const { gl, set } = tools
     const [seconds, since, press] = ["seconds", "since", "press"].map(set)
     const picture = new Image()
-    let [frame, drawn, began] = [0, 0, 0]
+    let [frame, drawn, began, ready] = [0, 0, 0, false]
 
     const sharp = window.devicePixelRatio
     const cell = [Math.round(LETTER.wide * sharp), Math.round(LETTER.high * sharp)] as const
@@ -178,7 +178,7 @@ export function CodeEntry({ searching = false, locked = false }: { searching?: b
       measure()
       draw()
     })
-    picture.src = "/characters.webp"
+    picture.src = "characters.webp"
     picture.decode().then(
       () => {
         hang(tools, { picture, letters })
@@ -186,14 +186,21 @@ export function CodeEntry({ searching = false, locked = false }: { searching?: b
         gl.uniform1f(set("searching"), Number(searching))
         gl.uniform1f(set("locked"), Number(locked))
         began = performance.now() / 1000
+        ready = true
         resized.observe(at)
         keepDrawing()
       },
       () => {} // the words are enough
     )
+    const unwatch = whileSeen(at, (seen) => {
+      cancelAnimationFrame(frame)
+      if (seen && ready) keepDrawing()
+    })
     return () => {
       cancelAnimationFrame(frame)
       resized.disconnect()
+      unwatch()
+      putAway(at, gl)
     }
   }, [searching, locked])
 

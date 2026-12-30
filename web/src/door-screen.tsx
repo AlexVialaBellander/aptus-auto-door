@@ -5,7 +5,7 @@ import { useEffect, useState } from "react"
 import { AboutSheet } from "@/about-sheet"
 import { CodeEntry } from "@/code-entry"
 import { DotButton, Melting, type Pressed } from "@/dots"
-import { Entry } from "@/entry"
+import { Street } from "@/entry"
 import { door, words, type Me, type Scene } from "@/lib/api"
 import { feel } from "@/lib/feel"
 import { when } from "@/lib/time"
@@ -44,10 +44,14 @@ function saying(lock: Lock): { press: Pressed; text: string } {
 function useScene(): Scene | null {
   const [scene, setScene] = useState<Scene | null>(null)
   useEffect(() => {
-    const look = () => door.scene().then(setScene, () => {})
-    void look()
-    const timer = setInterval(() => void look(), 600_000)
-    return () => clearInterval(timer)
+    const look = () => void door.scene().then(setScene, () => {})
+    look()
+    const timer = setInterval(look, 600_000)
+    document.addEventListener("visibilitychange", look) // a phone that was away has old weather
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener("visibilitychange", look)
+    }
   }, [])
   return scene
 }
@@ -128,7 +132,7 @@ export function DoorScreen({ me, call }: { me: Me; call: CallNow }) {
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <div className={cn("size-full transition-opacity duration-1000", call.calling && "opacity-30")}>
           {!painted && <CodeEntry />}
-          {scene && <Entry scene={scene} swing={swing} onShown={() => setPainted(true)} />}
+          {scene && <Street scene={scene} swing={swing} onShown={() => setPainted(true)} />}
         </div>
         <Feed picture={call.calling ? call.photo : null} />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-linear-to-b from-background/85 to-transparent" />

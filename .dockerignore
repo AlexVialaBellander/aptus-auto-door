@@ -6,4 +6,5 @@
 !uv.lock
 web/node_modules
 web/dist
+web/site
 **/__pycache__

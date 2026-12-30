@@ -1,0 +1,38 @@
+@import "../src/index.css";
+@source "./";
+
+@custom-variant wide (@media (width >= 74rem));
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: auto;
+  }
+  p {
+    text-transform: none;
+    letter-spacing: 0;
+    text-wrap: pretty;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+}
+
+/* Everything on the right starts at the same line and is as high, whatever it is. */
+:root {
+  --stage: max(30rem, 100svh - 10rem);
+  --phone: min(24rem, 100vw - 3rem);
+}
+@media (width >= 74rem) {
+  :root {
+    --stage: clamp(30rem, 100svh - 7rem, 54rem);
+    --phone: min(24rem, 27vw);
+  }
+}
+
+/* What comes into view does it in a ring of dots, like everything in the app. */
+@media (prefers-reduced-motion: reduce) {
+  .iris {
+    transition: none;
+  }
+}

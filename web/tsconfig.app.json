@@ -27,5 +27,6 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "site"],
+  "exclude": ["site/vite.config.ts", "site/dist"]
 }

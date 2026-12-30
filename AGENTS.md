@@ -11,4 +11,6 @@ Changing the code:
 - Everything about one home belongs in `home/home.toml` and `home/paintings/`. If you are about to write a street, a floor or
   a pixel in the code, it goes there instead. `example/` is the made-up home, which the tests use too.
 - Someone without a key learns nothing: no address, no painting, no way up. `/characters.webp` is all they get.
+- `web/site/` is the website, built with `npm run site`. It runs this same app in the page, and `pretend.ts` there answers what
+  `door/app.py` would. Change one of them and the other has to follow.
 - Few words on the page, plain ones. Nothing jumps. Only the button opens the door.

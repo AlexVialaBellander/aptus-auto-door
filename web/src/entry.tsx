@@ -185,10 +185,22 @@ export function hang({ gl, set }: Easel, pictures: Record<string, TexImageSource
   })
 }
 
+/** Tells when something comes into view and when it is gone, so nothing is drawn that nobody sees. */
+export function whileSeen(at: Element, tell: (seen: boolean) => void) {
+  const watcher = new IntersectionObserver((all) => tell(all.at(-1)?.isIntersecting === true))
+  watcher.observe(at)
+  return () => watcher.disconnect()
+}
+
+/** A browser only has room for a few of these, and is slow to notice that one is no longer on the page. */
+export function putAway(canvas: HTMLCanvasElement, gl: WebGLRenderingContext) {
+  if (!canvas.isConnected) gl.getExtension("WEBGL_lose_context")?.loseContext()
+}
+
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)")
 
 /** The entry as it looks outside right now, with a door that swings open. */
-export function Entry({ scene, swing, onShown }: { scene: Scene; swing: Swing | null; onShown: () => void }) {
+function Entry({ scene, swing, onShown }: { scene: Scene; swing: Swing | null; onShown: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const now = useRef(swing)
   const wake = useRef(() => {})
@@ -206,7 +218,7 @@ export function Entry({ scene, swing, onShown }: { scene: Scene; swing: Swing | 
     const { gl, start, set } = tools
     const [size, view, lit, ready] = ["size", "view", "lit", "ready"].map(set)
     const [leaf, edge, turn, inside] = ["leaf", "edge", "turn", "inside"].map(set)
-    let [frame, gone, light, green, drawn] = [0, false, 0, 0, 0]
+    let [frame, gone, seen, light, green, drawn] = [0, false, true, 0, 0, 0]
     let frameOf = framing(1, 2)
     let fall: ReturnType<typeof weather> | null = null
 
@@ -240,7 +252,7 @@ export function Entry({ scene, swing, onShown }: { scene: Scene; swing: Swing | 
       gl.drawArrays(gl.TRIANGLES, 0, 3)
       fall?.({ view: shows, seconds: (time / 1000) % 3600, lit: light })
       const still = phase === "shut" && light < 0.004 && !fall
-      if (!still) frame = requestAnimationFrame(draw)
+      if (!still && seen) frame = requestAnimationFrame(draw)
     }
 
     const place = door.painting("doorway").then((all) => {
@@ -271,12 +283,18 @@ export function Entry({ scene, swing, onShown }: { scene: Scene; swing: Swing | 
     const resized = new ResizeObserver(again)
     resized.observe(at)
     document.addEventListener("visibilitychange", again)
+    const unwatch = whileSeen(at, (now) => {
+      seen = now
+      if (seen) wake.current()
+    })
     return () => {
       gone = true
       wake.current = () => {}
       cancelAnimationFrame(frame)
       resized.disconnect()
       document.removeEventListener("visibilitychange", again)
+      unwatch()
+      putAway(at, gl)
     }
   }, [painting, night, falling])
 
@@ -285,7 +303,28 @@ export function Entry({ scene, swing, onShown }: { scene: Scene; swing: Swing | 
       ref={canvas}
       aria-hidden
       onTransitionEnd={onShown}
-      className={cn("relative size-full transition-opacity duration-1000", !shown && "opacity-0")}
+      className={cn("absolute inset-0 size-full transition-opacity duration-1000", !shown && "opacity-0")}
     />
   )
+}
+
+type Hung = { id: number; scene: Scene }
+
+/** The entry, and when the weather changes the new painting comes in over the last one. */
+export function Street({ scene, swing, onShown }: { scene: Scene; swing: Swing | null; onShown?: () => void }) {
+  const [hung, setHung] = useState<Hung[]>([{ id: 0, scene }]) // the newest is last, so on top
+  const top = hung[hung.length - 1]
+  if (top && (top.scene.painting !== scene.painting || top.scene.falling !== scene.falling))
+    setHung([top, { id: top.id + 1, scene }])
+  return hung.map((one) => (
+    <Entry
+      key={one.id}
+      scene={one.scene}
+      swing={swing}
+      onShown={() => {
+        setHung((all) => all.filter(({ id }) => id >= one.id))
+        onShown?.()
+      }}
+    />
+  ))
 }
