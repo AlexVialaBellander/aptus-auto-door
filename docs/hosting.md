@@ -108,8 +108,8 @@ specific deploy             # asks for the portal login, and prints your address
 Put that address in `home.toml` as `link`, and deploy again. For your own key, open the service in their dashboard and run this
 under Jobs: `/door/start lend Anna`. Under Scaling, never allow more than one copy.
 
-We ran it with the same files, as much memory as the free plan has and a disk like theirs, and their own tool accepts them. We haven't
-deployed it there yet.
+The door with the made-up house ran there on 30 December 2026, with a pretend portal: setting it up, opening the door and a new
+version. The two files for your own house we only ran on our own computer, with as little memory as the free plan has.
 
 Your portal login, the faces and the films are then on their computer, in another country. Nobody has tried if the portal
 answers one abroad.

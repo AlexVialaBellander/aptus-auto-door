@@ -8,6 +8,7 @@ import { smooth } from "@/light"
 import { seconds, swingAt, TIMING, type Swing } from "@/swing"
 import { Asking } from "./asking"
 import { calm, Compare, Numbers, Weathers } from "./figures"
+import { NoCode } from "./no-code"
 import { Places } from "./places"
 import { GUEST, OWNER, type Caller, type PretendDoor } from "./pretend"
 
@@ -104,6 +105,20 @@ export function Page({ door }: { door: PretendDoor }) {
         }
       >
         <Places />
+      </Spread>
+      <Spread
+        title="No coding needed"
+        text={
+          <>
+            <p>
+              ChatGPT puts your door online for you, on the free plan of specific.dev. You don’t need a computer that is
+              always on, only ChatGPT Plus or higher.
+            </p>
+            <p>Your Aptus password stays out of the chat. You type it on your own door’s page.</p>
+          </>
+        }
+      >
+        <NoCode />
       </Spread>
       <Last />
     </main>
