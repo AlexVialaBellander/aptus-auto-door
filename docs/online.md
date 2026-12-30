@@ -54,8 +54,14 @@ service "door" {
 ```sh
 specific project new door                     # prints the project's id
 code=$(openssl rand -hex 16); echo "$code"    # the end of their link. It works until they have set it up
-specific deploy --project <id> --secret door_setup=$code
+echo 'const send = fetch
+globalThis.fetch = async (url, how) =>
+  send(url, how?.body instanceof ReadableStream ? { ...how, body: await new Response(how.body).arrayBuffer() } : how)
+' > /tmp/whole.js
+BUN_OPTIONS="--preload /tmp/whole.js" specific deploy --project <id> --secret door_setup=$code
 ```
+
+`whole.js` sends the upload in one piece. Without it, `specific` 0.1.254 hangs at 100% on a computer behind a proxy, like ChatGPT's.
 
 It prints the address. Wait until this answers `"key":"setup"`, which can take a minute:
 
@@ -79,4 +85,4 @@ That's all. You haven't opened their door, and you can't.
 
 - **New Aptus password**: run step 2 again from `code=`, with the same project. The new link asks for the login once more, and every key
   keeps working.
-- **New version**: `specific deploy --project <id>` gets the newest image.
+- **New version**: the same `specific deploy`, without `--secret`, gets the newest image.
