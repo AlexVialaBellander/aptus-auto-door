@@ -159,7 +159,7 @@ const [COUNTING, RESTING] = [3.2, 5] // seconds
 /** What the model on the computer at home really answered for these pictures. */
 export function Numbers() {
   return (
-    <div className="wide:h-(--stage) wide:max-w-[min(48rem,90svh)] wide:gap-10 wide:px-0 wide:pr-[6vw] grid max-w-3xl content-center gap-6 px-6">
+    <div className="wide:h-(--stage) wide:max-w-[min(48rem,90svh)] wide:gap-10 wide:px-0 wide:pr-[6vw] grid max-w-3xl content-start gap-6 px-6">
       <Row picture="people/maja-0.jpg" name="Photo of Maja" numbers={faces.photo} />
       <Row picture="people/maja.jpg" name="Maja rings" numbers={faces.maja} />
       <Row picture="people/courier.jpg" name="A courier rings" numbers={faces.courier} />

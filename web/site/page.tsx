@@ -118,9 +118,9 @@ export function Page({ door }: { door: PretendDoor }) {
 function Spread(props: { title: string; text: ReactNode; behind?: ReactNode; children: ReactNode; first?: boolean }) {
   const Title = props.first ? "h1" : "h2"
   return (
-    <section className="wide:grid wide:min-h-svh wide:grid-cols-[30vw_1fr] wide:items-center wide:gap-[4vw] wide:pl-[6vw] relative overflow-hidden">
+    <section className="wide:grid wide:min-h-svh wide:grid-cols-[30vw_1fr] wide:items-start wide:gap-[4vw] wide:pt-14 wide:pb-5 wide:pl-[6vw] relative overflow-clip">
       {props.behind}
-      <div className="wide:p-0 wide:text-[clamp(1rem,1.1vw,1.35rem)]/[1.7] wide:[&_p]:max-w-none relative grid gap-5 px-6 pt-16 pb-8 text-base/7 text-foreground/75 [&_h2]:max-w-xl [&_p]:max-w-lg">
+      <div className="wide:sticky wide:top-14 wide:p-0 wide:text-[clamp(1rem,1.1vw,1.35rem)]/[1.7] wide:[&_p]:max-w-none relative grid gap-5 px-6 pt-16 pb-8 text-base/7 text-foreground/75 [&_h2]:max-w-xl [&_p]:max-w-lg">
         <Title
           className={cn(
             "font-semibold text-balance text-foreground",
@@ -401,7 +401,7 @@ function Last() {
         </Behind>
       }
     >
-      <div className="wide:h-svh h-24" />
+      <div className="wide:hidden h-24" />
     </Spread>
   )
 }

@@ -43,7 +43,7 @@ const PLACES: { logo: string; to: string; name: string; why: string; not?: true 
 /** What it needs at least, and where to run it. docs/pictures/places.webp is a picture of this. */
 export function Places() {
   return (
-    <div className="wide:h-(--stage) wide:px-0 wide:pr-[6vw] grid content-center px-6">
+    <div className="wide:h-(--stage) wide:px-0 wide:pr-[6vw] px-6">
       <div id="places" className="wide:gap-[5svh] grid max-w-3xl gap-8">
         <dl className="grid grid-cols-3 gap-4">
           {LEAST.map(([much, what]) => (
