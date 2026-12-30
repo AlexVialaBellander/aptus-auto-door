@@ -11,9 +11,49 @@ Open your street door from your phone, see who is ringing, and lend out keys tha
 It is made for buildings where you can open the street door on an Aptus web page. It runs on a small computer at home, and
 does what you would do on that page. Everyone else only needs a link: no app store, no account.
 
-A key is such a link. You give it a name and an end, two hours or a week or never, and send it. The guest presses Open, the
-door swings, and then they see the way up to your flat. Take the key back and it stops working at once. People who live there
-have a key that never ends, and with it they also see who is ringing, who has been let in, and lend keys to others.
+## Keys
+
+A key is a link with a name and an end. Someone is on their way with a pizza? Press + under Keys, write who it is for, drag to
+one hour, and switch on "Shows the way up". Then send the link however you like. For a longer stay, drag further or pick a day.
+
+<p align="center">
+<img src="docs/pictures/lend.webp" width="32%" alt="A key for the pizza: a name, dragged to one hour, the way up switched on, made and sent">
+<img src="docs/pictures/courier.webp" width="32%" alt="The courier opens the link, presses Open, the door swings, and the way up to the flat shows">
+<img src="docs/pictures/key.webp" width="32%" alt="Elsa's key: when it was used, the way up switched on afterwards, and Take it back, which asks once more">
+</p>
+
+In the middle is what the courier gets: one button, and once the door is open, the way to yours. They never see your camera or
+your other keys. On the right is a key you lent before. Tap it to see when it was used, to switch the way up on or off, to send it
+again, or to take it back. Then it stops working at once.
+
+People who live with you get a key that says "Lives here". It never has to end, and with it they see who is ringing and can lend
+out keys themselves.
+
+## Who is ringing
+
+When someone rings, you see them, wherever you are. For people it should know, press + under Faces, write their name and add one
+clear photo from the front. More photos make it surer. From then on their name shows when they ring, and if you switch on
+"Auto-open" for them, the door opens by itself.
+
+<p align="center">
+<img src="docs/pictures/add-face.webp" width="32%" alt="Oskar is added under Faces with a name and a photo, and may open the door by himself">
+<img src="docs/pictures/let-in.webp" width="32%" alt="Maja rings, is recognised and let in">
+<img src="docs/pictures/calls.webp" width="32%" alt="Everyone who rang under Calls, and the film of a courier with a bag of food">
+</p>
+
+Everyone who rang is under Calls, also those it doesn't know, each with a film. The bell there sends a notification to your phone
+when someone rings or a key is used.
+
+## And the rest
+
+Way up shows the same guide whenever you want it. Siri gives you a shortcut with your key in it, and then you can just ask for the
+door. Behind the ⓘ is how often the door opened, how often someone rang, and what all of this is made of.
+
+<p align="center">
+<img src="docs/pictures/way.webp" width="32%" alt="The way up, walked by a blue dot: through the hall, up the stairs, the blue door">
+<img src="docs/pictures/siri.webp" width="32%" alt="Hey Siri, unlock the door. The door is open.">
+<img src="docs/pictures/info.webp" width="32%" alt="This door: opened, rang, milliseconds a face, and what it is built from">
+</p>
 
 ## Try it
 
@@ -24,7 +64,8 @@ cp -r example home
 docker compose run --rm --build --service-ports door pretend
 ```
 
-Open the first link it prints. The others make someone ring and change the weather.
+Open the first link it prints. The others make Maja ring, who it already knows, and change the weather. None of the people in
+these pictures exist, an image model made them.
 
 ## Set it up
 
@@ -38,7 +79,7 @@ To do it by hand, start with [your home](docs/home.md): the settings and the pai
 [where it runs](docs/hosting.md): Docker, a Raspberry Pi or a Mac, and an address your phone can reach. Last,
 [your iPhone](docs/iphone.md): the Home Screen, notifications and Siri.
 
-## Aptus
+## How it talks to Aptus
 
 [Aptus](https://www.assaabloy.com/se/en/solutions/topics/access-control/aptus/aptusportal-styra) is the entry system in many
 Swedish apartment buildings. ASSA ABLOY makes it. It is the reader and the entry phone by the street door, and a web page
@@ -47,26 +88,7 @@ where residents log in to open it. If there is a button on that page that opens 
 We found no official way in for other programs, so this does what your browser does. It logs in with your name and password,
 and asks for the same addresses as the page's own buttons:
 
-```mermaid
-sequenceDiagram
-  participant P as Your phone
-  participant D as Door, at home
-  participant A as Aptus portal
-  participant S as Street door
-  P->>D: open, with your key
-  D->>A: /Lock/UnlockEntryDoor/6
-  A->>S: unlock
-  A-->>D: "Dörren är upplåst"
-  D-->>P: The door is open
-  loop every 5 seconds
-    D->>A: /Lock/PollOngingCall
-    A-->>D: is someone ringing?
-  end
-  loop 5 times a second, while someone rings
-    D->>A: /Lock/WebCameraImageGrabber
-    A-->>D: a picture from the camera
-  end
-```
+<img src="docs/pictures/aptus.webp" alt="Your phone asks the door at home to open. It asks the Aptus portal for /Lock/UnlockEntryDoor/6, which unlocks the street door and answers Dörren är upplåst. Every 5 seconds it asks /Lock/PollOngingCall if someone is ringing, and while they ring it fetches /Lock/WebCameraImageGrabber 5 times a second">
 
 It only says that the door is open once the portal has said so. When the portal logs it out, it logs in again. If the
 password is wrong it stops and doesn't try again, so your account isn't locked. The login stays on your computer at home.
@@ -75,14 +97,11 @@ All of this is in one file, [door/aptus.py](door/aptus.py). Aptus has nothing to
 only been used in one building, with version 8.8.5 of the portal. If yours answers a little differently, that file is the
 one to change.
 
-## Faces
+## How it knows a face
 
-When someone you know rings, you see their name. For people you choose, the door can also open by itself.
+<img src="docs/pictures/face.webp" alt="A face is found, turned upright, made into 512 numbers and compared with a saved photo. These two pictures score 0.86, and 0.32 is enough to open the door">
 
-<img src="docs/pictures/face.webp" alt="A face is found, turned upright, made into 512 numbers and compared with a saved photo. These two pictures score 0.48, and 0.32 is enough to open the door">
-
-This happens on your own computer. No picture of anyone is sent anywhere, and there is nothing to train: you add a photo
-under Faces, or better a few.
+This happens on your own computer. No picture of anyone is sent anywhere, and there is nothing to train.
 
 While someone rings, every picture from the camera goes through two small models. The first,
 [YuNet](https://github.com/opencv/opencv_zoo), finds the face, and where the eyes, the nose and the corners of the mouth are.
@@ -90,7 +109,7 @@ With those the face is turned upright and cut out, 112 by 112 pixels. The second
 [LVFace](https://huggingface.co/bytedance-research/LVFace), makes 512 numbers of it. It has learned to give nearly the same
 numbers for two pictures of one person, and quite different ones for two people. Multiply the numbers from the camera with
 the ones from a saved photo, add it all up, and you have a score. 1 is the very same picture. Of all the photos you saved, the
-best score counts.
+best score counts. The two pictures above score high because an image model made both. Real people at our door get less.
 
 Two pictures of 0.22 or more, and you see the name. Three of 0.32 or more, and the door opens, once per ring, if you have
 switched that on for them. One picture takes about 20 milliseconds on a MacBook with an M1.
@@ -100,10 +119,9 @@ person. Strangers tried 908,184 times. 8 of them reached 0.32, and 4 of those lo
 tried 1,283 times, and wasn't recognised in 0.5% of them. What it can't see is the difference between a person and a good
 photo of them held up to the camera. If that worries you, don't let faces open the door.
 
-Everyone who rings is filmed, including people it doesn't know. The films are deleted after 30 days. Check what your building and
-your country say about that.
+The films of everyone who rang are deleted after 30 days. Check what your building and your country say about filming there.
 
-## The paintings
+## How your house is painted
 
 The house on the page is your own, painted from one photo of its entrance. It looks the way it does outside right now. This is
 the building we made it for:

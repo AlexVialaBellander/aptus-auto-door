@@ -10,6 +10,7 @@ import sys
 import time
 from collections.abc import Awaitable, Callable
 from pathlib import Path
+from shutil import copytree
 from tempfile import TemporaryDirectory
 
 import uvicorn
@@ -82,6 +83,8 @@ def pretend(home: Home, painting: str | None) -> None:
         return PlainTextResponse("Someone is at the door.")
 
     with TemporaryDirectory() as folder:
+        if (home.folder / "faces").exists():
+            copytree(home.folder / "faces", Path(folder) / "faces")
         door = make(home, portal_of(portal), Path(folder), weather if painting else None)
         app = create_app(door)
 
